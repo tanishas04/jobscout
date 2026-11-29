@@ -3,11 +3,14 @@ import os
 import sqlite3
 from datetime import date
 
+from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
 from auth import current_user_id, login_required
+
+load_dotenv()  # reads secrets such as ADZUNA_APP_KEY from a local .env file (git-ignored)
 
 STATUSES = ["To apply", "Applied", "Interview", "Offer", "Rejected"]
 

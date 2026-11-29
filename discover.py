@@ -5,6 +5,7 @@ title, company, location, url, source, description, remote.
 """
 import html
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
@@ -84,4 +85,32 @@ def fetch_arbeitnow(query, limit=25):
         ))
         if len(jobs) >= limit:
             break
+    return jobs
+
+
+def fetch_adzuna(query, location=""):
+    """Jobs from adzuna.com. Needs ADZUNA_APP_ID and ADZUNA_APP_KEY; returns [] when they are not set."""
+    app_id = os.environ.get("ADZUNA_APP_ID", "").strip()
+    app_key = os.environ.get("ADZUNA_APP_KEY", "").strip()
+    if not app_id or not app_key:
+        return []
+    params = {"app_id": app_id, "app_key": app_key, "what": query,
+              "results_per_page": 25, "content-type": "application/json"}
+    if location:
+        params["where"] = location
+    country = os.environ.get("ADZUNA_COUNTRY", "ca").strip().lower() or "ca"
+    data = get_json(f"https://api.adzuna.com/v1/api/jobs/{country}/search/1?" + urllib.parse.urlencode(params))
+    jobs = []
+    for j in data.get("results", []):
+        title = j.get("title")
+        place = (j.get("location") or {}).get("display_name")
+        jobs.append(make_job(
+            title,
+            (j.get("company") or {}).get("display_name"),
+            place,
+            j.get("redirect_url"),
+            "Adzuna",
+            j.get("description"),
+            "remote" in f"{title} {place}".lower(),
+        ))
     return jobs
