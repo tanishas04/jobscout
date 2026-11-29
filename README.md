@@ -1,2 +1,74 @@
-# jobscout
-Job search in one place: aggregates listings from public job APIs, scores them against your skills with AI, and tracks applications from "To apply" to offer. Built with Flask, SQLite, and the Claude API.
+# JobScout
+
+AI-powered job discovery and application tracker. Search several job sources at once, see the best matches first, save the ones you like, and track every application from "To apply" to offer.
+
+Built with generative AI (Claude Code) for a university course project. See [How it was built](#how-it-was-built).
+
+## Features
+- **Accounts:** register, log in and out (hashed passwords, session cookies). Everyone only sees their own data.
+- **Discover jobs:** set the roles, location and skills you have. JobScout searches Remotive, Arbeitnow and (optionally) Adzuna at the same time, removes duplicates, and ranks results by match score with a short reason.
+- **AI match score:** with a Claude API key, the best matches are re-scored by Claude. Without one, an offline keyword score is used.
+- **Review and save:** open the original posting, save a job to your tracker, or skip it for good. Jobs already in your tracker are hidden.
+- **Tracker board:** five columns (To apply, Applied, Interview, Offer, Rejected). Add, edit, delete, search, and drag cards between columns.
+- **Dashboard:** totals, counts per status, response rate and upcoming deadlines.
+- **AI helper:** cover letter and interview questions for any saved job (Claude, with a built-in template when no key is set).
+- **Works offline:** if every live source fails, sample jobs are shown so the app and demo still work.
+
+LinkedIn, Indeed and Instagram are deliberately not scraped (their terms forbid it and they block bots). Use the "View / Apply" link on a result instead.
+
+## Tech stack
+Python, Flask, SQLite, vanilla JavaScript and CSS, pytest. Job data from public APIs; AI from the Claude API.
+
+## Run it
+```bash
+pip install -r requirements.txt
+python app.py
+```
+Then open http://127.0.0.1:5000
+
+### Optional settings
+Copy `.env.example` to `.env` and fill in what you want. `.env` is git-ignored, so keys are never committed.
+
+| Setting | What it does | Without it |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Claude match scores, cover letters, interview questions | Offline scoring and templates |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `ADZUNA_COUNTRY` | Adds Adzuna (good Canadian coverage). Free keys at developer.adzuna.com | Adzuna is skipped |
+| `SECRET_KEY` | Signs login sessions. Set a long random value before deploying | A development default is used |
+| `JOBSCOUT_DB` | Path of the database file | `jobscout.db` next to `app.py` |
+
+## Tests
+```bash
+python -m pytest -q
+```
+About 150 automated tests. They use a temporary database and never call real APIs. For a manual walkthrough see [TEST-CHECKLIST.md](TEST-CHECKLIST.md).
+
+## Project layout
+| Path | Purpose |
+|---|---|
+| `app.py` | Flask routes |
+| `db.py` | SQLite schema and helpers |
+| `auth.py` | Login-required guard |
+| `discover.py` | Job sources, parallel fetching, duplicate removal, sample jobs |
+| `scoring.py` | Offline and Claude match scores |
+| `ai.py`, `writer.py` | Claude API wrapper, cover letters and interview questions |
+| `templates/`, `static/` | The single-page front end |
+| `tests/` | Automated tests |
+
+## Documentation
+- [BACKLOG.md](BACKLOG.md): the product backlog with ticket IDs (JSC-n)
+- [API.md](API.md): every endpoint
+- [DATA.md](DATA.md): tables and data rules
+- [TEST-CHECKLIST.md](TEST-CHECKLIST.md): manual test steps
+- [PROMPTS.md](PROMPTS.md) and [FIXES.md](FIXES.md): the prompts used and the changes made to AI-generated code
+
+## How it was built
+The project was built ticket by ticket with Claude Code, one small part per commit (for example `JSC-4.2: Add create-job endpoint`). Each part was tested before it was committed. The commit history shows the order of work.
+
+## Limitations
+- Location filtering applies to Adzuna only; the other sources do not support it.
+- Skipped jobs are remembered per browser, not on the server.
+- Drag and drop works with a mouse, not on touch screens.
+- Runs on Flask's development server and is not hardened for public deployment (no CSRF protection, a development secret key by default).
+
+## License
+MIT. See [LICENSE](LICENSE).
