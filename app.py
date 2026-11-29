@@ -9,6 +9,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
 import discover
+import scoring
 from auth import current_user_id, login_required
 
 load_dotenv()  # reads secrets such as ADZUNA_APP_KEY from a local .env file (git-ignored)
@@ -182,6 +183,7 @@ def discover_jobs():
     jobs = [j for j in jobs if j["url"] not in saved]  # already in your tracker
     if prefs["remote_only"]:
         jobs = [j for j in jobs if j["remote"]]
+    jobs = scoring.score_jobs(jobs, prefs["roles"], prefs["profile"])
     return jsonify(jobs=jobs, sources=sources)
 
 
