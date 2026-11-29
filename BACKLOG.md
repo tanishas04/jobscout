@@ -124,5 +124,6 @@ JSC-34 Light theme toggle
 JSC-35 Friendly empty states
 - 35.1 Empty board, empty columns, and no search matches
 - 35.2 Discover tab before a search and when nothing is found
+- 35.3 Keep the five columns visible below the message when the board is empty
 
 JSC-36 Pink-to-purple logo

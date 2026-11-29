@@ -366,8 +366,8 @@ button.danger {
 /* empty states */
 .empty-state {
   max-width: 520px;
-  margin: 24px auto;
-  padding: 32px 24px;
+  margin: 0 auto 20px;
+  padding: 24px;
   text-align: center;
   background: var(--surface);
   border: 2px dashed var(--border);

@@ -117,8 +117,7 @@ async function loadBoard() {
   const term = $("search").value.trim();
   jobs = await api("/api/jobs?q=" + encodeURIComponent(term));
   const noJobs = jobs.length === 0;
-  $("board").hidden = noJobs;
-  $("boardempty").hidden = !noJobs;
+  $("boardempty").hidden = !noJobs; // the five columns always stay visible below this message
   $("emptytitle").textContent = term ? "No matches" : "No applications yet";
   $("emptytext").textContent = term
     ? `Nothing matches "${term}". Try a different word, or clear the search.`
