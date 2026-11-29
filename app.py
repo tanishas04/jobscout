@@ -1,7 +1,11 @@
 """JobScout - Flask application entry point."""
 from flask import Flask, render_template
 
+import db
+
 app = Flask(__name__)
+app.teardown_appcontext(db.close_db)
+db.init_db()
 
 
 @app.route("/")
