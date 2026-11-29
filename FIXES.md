@@ -1,0 +1,31 @@
+# Changes needed to the AI-generated code
+
+An honest record of what did not work the first time, and how each problem was found and fixed.
+**Edit this file with your own observations too.**
+
+| # | Ticket | Problem | How it was found | Fix |
+|---|---|---|---|---|
+| 1 | Process | The AI built a whole first version without being asked | The user objected | Scrapped it; restarted part by part with one commit per part |
+| 2 | JSC-9.1 | An edit dropped a space, leaving `EDITABLE_FIELDS =(...)` (valid Python, but badly formatted) | Searching the file when a later edit failed to match | Restored the space while adding the stats route, in the same part |
+| 3 | JSC-11.2 | Arbeitnow sends descriptions as escaped HTML, so job cards showed raw markup like `&lt;p&gt;` | A live request to the real API; the mocked tests passed and missed it | `strip_html` now decodes and strips twice; test added |
+| 4 | JSC-12 | The same job appeared on more than one source (82 raw results became 61 distinct) | Live run of the combined search | Added duplicate removal by company and title, and by link |
+| 5 | JSC-13 | For "junior developer" the top result was a German customer-service job | Looking at the live results page | Added the match score and ranking (JSC-19) |
+| 6 | JSC-19.2 | Tests could accidentally use real API keys from a local `.env` file | Review while adding the Claude client | `tests/conftest.py` removes all API keys for every test |
+| 7 | JSC-18 | Adding the skills `profile` column would break databases created earlier | Reasoning about existing `jobscout.db` files | Added a small migration, with a test that upgrades an old database file |
+| 8 | JSC-20 | A mistyped file path created a stray folder with a leading space | Output listing after the write | Deleted only that folder; real project untouched |
+| 9 | General | `git push` reported exit code 255 even though it worked | Compared local and remote commit hashes | No code change; verified every push this way afterwards |
+
+## Notes on code quality
+**Good**
+- SQL is parameterized everywhere, and every query on user data filters by `user_id`.
+- Errors from job sources never break the page; one failing source is reported and skipped.
+- API keys come from environment variables and are scrubbed from error messages.
+- Job text from the internet is shown with `textContent`, never inserted as HTML, and is treated as untrusted data in AI prompts.
+- Small, focused modules and a test for nearly every behaviour (about 150 tests).
+
+**Weak or not done**
+- No CSRF protection, and a development secret key is the default.
+- `app.py` is one growing file; it could be split into blueprints.
+- Drag and drop works with a mouse only, not on touch screens.
+- Location filtering only works for Adzuna.
+- Browser-side JavaScript has no automated tests; it was checked by hand in the browser.
