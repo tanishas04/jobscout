@@ -1,6 +1,7 @@
 """JobScout - Flask application entry point."""
 import os
 import sqlite3
+from datetime import date
 
 from flask import Flask, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -106,7 +107,30 @@ def list_jobs():
     return jsonify([dict(r) for r in rows])
 
 
-EDITABLE_FIELDS =("company", "role", "link", "status", "deadline", "notes", "description")
+@app.get("/api/stats")
+@login_required
+def stats():
+    rows = db.get_db().execute(
+        "SELECT status, deadline FROM jobs WHERE user_id = ?", (current_user_id(),)
+    ).fetchall()
+    counts = {s: 0 for s in STATUSES}
+    upcoming = 0
+    today = date.today().isoformat()
+    for r in rows:
+        counts[r["status"]] += 1
+        if r["status"] in ("To apply", "Applied") and r["deadline"] and r["deadline"] >= today:
+            upcoming += 1
+    sent = len(rows) - counts["To apply"]
+    heard_back = counts["Interview"] + counts["Offer"] + counts["Rejected"]
+    return jsonify(
+        total=len(rows),
+        counts=counts,
+        response_rate=round(100 * heard_back / sent) if sent else 0,
+        upcoming_deadlines=upcoming,
+    )
+
+
+EDITABLE_FIELDS = ("company", "role", "link", "status", "deadline", "notes", "description")
 
 
 @app.put("/api/jobs/<int:job_id>")
