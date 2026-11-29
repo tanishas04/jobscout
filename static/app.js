@@ -54,6 +54,23 @@ $("logout").onclick = async () => {
   showLoggedOut();
 };
 
+// ---------- add job ----------
+const STATUSES = ["To apply", "Applied", "Interview", "Offer", "Rejected"];
+$("status").innerHTML = STATUSES.map((s) => `<option>${s}</option>`).join("");
+
+$("jobform").onsubmit = async (e) => {
+  e.preventDefault();
+  $("jobmsg").textContent = "";
+  $("joberr").textContent = "";
+  try {
+    const job = await api("/api/jobs", "POST", Object.fromEntries(new FormData(e.target)));
+    $("jobmsg").textContent = `Saved: ${job.role} at ${job.company} (${job.status})`;
+    e.target.reset();
+  } catch (err) {
+    $("joberr").textContent = err.message;
+  }
+};
+
 (async () => {
   const me = await api("/api/me");
   if (me.username) showLoggedIn(me.username);
