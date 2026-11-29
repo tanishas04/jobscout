@@ -137,6 +137,23 @@ select {
   color: #6b7488;
 }
 
+.score {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.score.high { background: #e6f4ea; color: #1e7a3c; }
+.score.mid { background: #fff3d6; color: #8a5a00; }
+.score.low { background: #fbe3e3; color: #9b1c1c; }
+
+.result p.reason {
+  font-style: italic;
+}
+
 .btns {
   display: flex;
   flex-direction: column;

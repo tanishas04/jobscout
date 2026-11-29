@@ -239,8 +239,11 @@ function renderResults(list) {
   for (const j of list.filter((job) => !skipped.has(job.url))) {
     const row = el("div", "result");
     const info = el("div");
+    const tier = j.score >= 70 ? "high" : j.score >= 40 ? "mid" : "low";
     info.append(
+      el("span", `score ${tier}`, `${j.score}% ${j.ai ? "AI match" : "match"}`),
       el("h4", "", j.title),
+      el("p", "reason", j.reason || ""),
       el("p", "", `${j.company} - ${j.location || "location n/a"}${j.remote ? " (remote)" : ""} - via ${j.source}`),
       el("p", "", j.description.length > 220 ? j.description.slice(0, 220) + "..." : j.description),
     );
