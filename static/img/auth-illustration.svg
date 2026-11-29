@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" role="img" aria-label="A stack of job application cards with a green checkmark and a paper plane">
+  <circle cx="240" cy="205" r="168" fill="#7c3aed" opacity=".10"/>
+  <circle cx="398" cy="92" r="34" fill="#ec4899" opacity=".16"/>
+  <circle cx="80" cy="322" r="22" fill="#fbbf24" opacity=".25"/>
+  <circle cx="64" cy="120" r="9" fill="#38bdf8" opacity=".5"/>
+
+  <!-- back card -->
+  <g transform="rotate(-6 240 200)">
+    <rect x="112" y="84" width="256" height="104" rx="16" fill="#7c3aed" opacity=".16"/>
+  </g>
+
+  <!-- middle card -->
+  <g transform="rotate(4 240 205)">
+    <rect x="104" y="146" width="272" height="116" rx="16" fill="#ffffff" opacity=".94"/>
+    <rect x="124" y="168" width="44" height="44" rx="11" fill="#38bdf8"/>
+    <rect x="182" y="172" width="122" height="12" rx="6" fill="#c9c3e8"/>
+    <rect x="182" y="194" width="82" height="10" rx="5" fill="#e3dff5"/>
+    <rect x="124" y="226" width="62" height="18" rx="9" fill="#ede9fe"/>
+    <rect x="194" y="226" width="50" height="18" rx="9" fill="#e3dff5"/>
+  </g>
+
+  <!-- front card (with a soft shadow) -->
+  <rect x="97" y="222" width="296" height="124" rx="18" fill="#4c1d95" opacity=".20"/>
+  <rect x="92" y="212" width="296" height="124" rx="18" fill="#ffffff"/>
+  <rect x="114" y="236" width="48" height="48" rx="12" fill="#7c3aed"/>
+  <path d="M134 249h12v14a8 8 0 0 1-8 8h-2v-5h1.5a3 3 0 0 0 3-3v-9h-6.5z" fill="#ffffff"/>
+  <rect x="178" y="242" width="134" height="13" rx="6.5" fill="#2b2540"/>
+  <rect x="178" y="266" width="94" height="10" rx="5" fill="#b7b0d8"/>
+  <rect x="114" y="298" width="86" height="22" rx="11" fill="#dcfce7"/>
+  <circle cx="128" cy="309" r="4.5" fill="#22c55e"/>
+  <rect x="138" y="305" width="52" height="8" rx="4" fill="#86efac"/>
+  <circle cx="352" cy="240" r="22" fill="#22c55e"/>
+  <path d="M342 240l7 7 13-14" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- paper plane -->
+  <path d="M404 150l56-24-22 60-15-21-19 9z" fill="#ec4899"/>
+  <path d="M404 150l34 15" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/>
+  <path d="M338 112c32-26 52 0 64 36" fill="none" stroke="#ec4899" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+</svg>

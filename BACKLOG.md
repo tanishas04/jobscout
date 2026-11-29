@@ -134,3 +134,25 @@ JSC-37 Clean literal \n text out of job descriptions
 
 JSC-38 Phone-width header
 - 38.1 Let the header wrap on narrow screens so nothing collides
+
+## Real-website redesign
+
+JSC-39 Design system refresh
+- 39.1 Calmer palette, real type scale, one primary button style, tighter corners
+
+JSC-40 App shell
+- 40.1 Top navigation bar with page headings and a one-line summary
+- 40.2 URL routes (#/applications, #/discover, #/login, #/signup) and page titles
+
+JSC-41 Job cards and results
+- 41.1 Company initial avatars and quieter card actions
+- 41.2 Results laid out like a job board: filters on the left, listings on the right, match score rings, loading skeletons
+
+JSC-42 Illustrations
+- 42.1 Original SVG illustrations (empty states, sign-in page, how-it-works steps)
+- 42.2 Split-screen sign-in page and illustrated empty states
+
+JSC-43 Public landing page
+- 43.1 Hero with real product screenshots in a browser frame
+- 43.2 How it works, feature sections, FAQ, call to action and footer
+- 43.3 Search-engine and sharing meta tags
