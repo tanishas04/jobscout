@@ -92,5 +92,44 @@ def create_job():
     return jsonify(dict(row)), 201
 
 
+EDITABLE_FIELDS = ("company", "role", "link", "status", "deadline", "notes", "description")
+
+
+@app.put("/api/jobs/<int:job_id>")
+@login_required
+def update_job(job_id):
+    data = request.get_json(silent=True) or {}
+    fields = {k: str(data[k] or "").strip() for k in EDITABLE_FIELDS if k in data}
+    if not fields:
+        return jsonify(error="Nothing to update"), 400
+    if ("company" in fields and not fields["company"]) or ("role" in fields and not fields["role"]):
+        return jsonify(error="Company and role cannot be empty"), 400
+    if "status" in fields and fields["status"] not in STATUSES:
+        return jsonify(error="Invalid status"), 400
+
+    conn = db.get_db()
+    sets = ", ".join(f"{k} = ?" for k in fields)
+    cur = conn.execute(
+        f"UPDATE jobs SET {sets} WHERE id = ? AND user_id = ?",
+        (*fields.values(), job_id, current_user_id()),
+    )
+    conn.commit()
+    if cur.rowcount == 0:
+        return jsonify(error="Job not found"), 404
+    row = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+    return jsonify(dict(row))
+
+
+@app.delete("/api/jobs/<int:job_id>")
+@login_required
+def delete_job(job_id):
+    conn = db.get_db()
+    cur = conn.execute("DELETE FROM jobs WHERE id = ? AND user_id = ?", (job_id, current_user_id()))
+    conn.commit()
+    if cur.rowcount == 0:
+        return jsonify(error="Job not found"), 404
+    return jsonify(ok=True)
+
+
 if __name__ == "__main__":
     app.run(debug=True)
