@@ -91,13 +91,13 @@ async function loadBoard() {
   $("board").innerHTML = STATUSES.map((status) => {
     const items = jobs.filter((j) => j.status === status);
     const cards = items.map((j) =>
-      `<div class="job"><h4>${esc(j.role)}</h4><p>${esc(j.company)}</p>` +
+      `<div class="job" draggable="true" data-id="${j.id}"><h4>${esc(j.role)}</h4><p>${esc(j.company)}</p>` +
       (j.deadline ? `<span class="badge">Due ${esc(j.deadline)}</span>` : "") +
       `<div class="actions">` +
       `<button type="button" class="small ghost" data-act="edit" data-id="${j.id}">Edit</button>` +
       `<button type="button" class="small danger" data-act="delete" data-id="${j.id}">Delete</button>` +
       `</div></div>`).join("");
-    return `<div class="col"><h3>${status} <span>${items.length}</span></h3>${cards}</div>`;
+    return `<div class="col" data-status="${status}"><h3>${status} <span>${items.length}</span></h3>${cards}</div>`;
   }).join("");
 }
 
@@ -142,6 +142,39 @@ $("board").onclick = async (e) => {
     }
   }
 };
+
+// ---------- drag and drop ----------
+$("board").addEventListener("dragstart", (e) => {
+  const card = e.target.closest(".job");
+  if (card) e.dataTransfer.setData("text/plain", card.dataset.id);
+});
+
+$("board").addEventListener("dragover", (e) => {
+  const col = e.target.closest(".col");
+  if (!col) return;
+  e.preventDefault();
+  col.classList.add("over");
+});
+
+$("board").addEventListener("dragleave", (e) => {
+  const col = e.target.closest(".col");
+  if (col && !col.contains(e.relatedTarget)) col.classList.remove("over");
+});
+
+$("board").addEventListener("drop", async (e) => {
+  const col = e.target.closest(".col");
+  if (!col) return;
+  e.preventDefault();
+  col.classList.remove("over");
+  const job = jobs.find((j) => String(j.id) === e.dataTransfer.getData("text/plain"));
+  if (!job || job.status === col.dataset.status) return;
+  try {
+    await api("/api/jobs/" + job.id, "PUT", { status: col.dataset.status });
+  } catch (err) {
+    $("joberr").textContent = err.message;
+  }
+  loadBoard();
+});
 
 (async () => {
   const me = await api("/api/me");

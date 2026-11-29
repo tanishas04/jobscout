@@ -110,7 +110,12 @@ select {
   font-size: 14px;
 }
 
+.col.over {
+  outline: 2px dashed #3b6cf6;
+}
+
 .job {
+  cursor: grab;
   margin-bottom: 8px;
   padding: 10px;
   background: #fff;
