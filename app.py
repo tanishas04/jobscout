@@ -92,7 +92,16 @@ def create_job():
     return jsonify(dict(row)), 201
 
 
-EDITABLE_FIELDS = ("company", "role", "link", "status", "deadline", "notes", "description")
+@app.get("/api/jobs")
+@login_required
+def list_jobs():
+    rows = db.get_db().execute(
+        "SELECT * FROM jobs WHERE user_id = ? ORDER BY id DESC", (current_user_id(),)
+    ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+EDITABLE_FIELDS =("company", "role", "link", "status", "deadline", "notes", "description")
 
 
 @app.put("/api/jobs/<int:job_id>")
