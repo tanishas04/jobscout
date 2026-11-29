@@ -50,7 +50,7 @@
         <p class="success" id="prefsmsg"></p>
         <p class="error" id="prefserr"></p>
       </form>
-      <p id="discstatus" class="muted center"></p>
+      <p id="discstatus" class="muted center">Tell JobScout the roles you want above, then click Find jobs.</p>
       <div id="results"></div>
     </section>
 
@@ -61,6 +61,14 @@
         <button type="button" id="addbtn">+ Add job</button>
       </div>
       <p id="boardmsg"></p>
+      <div id="boardempty" class="empty-state" hidden>
+        <h3 id="emptytitle"></h3>
+        <p id="emptytext"></p>
+        <div class="actions" id="emptyactions">
+          <button type="button" id="emptyadd">+ Add a job</button>
+          <button type="button" id="emptydiscover" class="ghost">Find jobs for me</button>
+        </div>
+      </div>
       <section id="board" class="board"></section>
     </section>
   </main>

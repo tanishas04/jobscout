@@ -97,7 +97,16 @@ let jobs = [];
 let editingId = null;
 
 async function loadBoard() {
-  jobs = await api("/api/jobs?q=" + encodeURIComponent($("search").value.trim()));
+  const term = $("search").value.trim();
+  jobs = await api("/api/jobs?q=" + encodeURIComponent(term));
+  const noJobs = jobs.length === 0;
+  $("board").hidden = noJobs;
+  $("boardempty").hidden = !noJobs;
+  $("emptytitle").textContent = term ? "No matches" : "No applications yet";
+  $("emptytext").textContent = term
+    ? `Nothing matches "${term}". Try a different word, or clear the search.`
+    : "Add a job you found, or let JobScout find some for you.";
+  $("emptyactions").hidden = Boolean(term);
   $("board").innerHTML = STATUSES.map((status) => {
     const items = jobs.filter((j) => j.status === status);
     const cards = items.map((j) =>
@@ -109,10 +118,14 @@ async function loadBoard() {
       `<button type="button" class="small ghost" data-act="edit" data-id="${j.id}">Edit</button>` +
       `<button type="button" class="small danger" data-act="delete" data-id="${j.id}">Delete</button>` +
       `</div></div>`).join("");
-    return `<div class="col" data-status="${status}"><h3>${status} <span>${items.length}</span></h3>${cards}</div>`;
+    const body = cards || `<p class="empty">Nothing here yet</p>`;
+    return `<div class="col" data-status="${status}"><h3>${status} <span>${items.length}</span></h3>${body}</div>`;
   }).join("");
   loadStats();
 }
+
+$("emptyadd").onclick = () => $("addbtn").click();
+$("emptydiscover").onclick = () => showTab("discover");
 
 async function loadStats() {
   const s = await api("/api/stats");
@@ -327,6 +340,10 @@ function renderResults(list) {
     buttons.append(save, skip);
     row.append(info, buttons);
     box.append(row);
+  }
+  if (!box.children.length) {
+    box.append(el("p", "empty center",
+      "No new jobs to show. Try different roles, turn off Remote only, or check back later."));
   }
 }
 
