@@ -134,6 +134,34 @@ def dedupe(jobs):
     return unique
 
 
+def _sample(title, company, location, n, description, remote=False):
+    return make_job(title, company, location, f"https://example.com/sample-jobs/{n}", "Sample", description, remote)
+
+
+# Shown only when every live source is down, so the app and demo still work offline.
+SAMPLE_JOBS = [
+    _sample("Junior Software Developer", "Maple Tech", "Toronto, ON", 1,
+            "Build web features with Python, JavaScript and SQL in an agile team."),
+    _sample("Frontend Developer (React)", "Northwind Labs", "Remote (Canada)", 2,
+            "React, TypeScript, REST APIs and testing. Work closely with designers.", True),
+    _sample("Data Analyst", "BlueJay Analytics", "Toronto, ON", 3,
+            "SQL, Python and dashboards. Turn business questions into reports."),
+    _sample("Backend Engineer", "Aurora Systems", "Remote", 4,
+            "Design Flask or Node APIs with PostgreSQL, Docker and CI pipelines.", True),
+    _sample("QA Automation Analyst", "Lakeshore Software", "Mississauga, ON", 5,
+            "Write automated tests with Python and Selenium and work with developers."),
+    _sample("IT Support Specialist", "Harbour Group", "Ottawa, ON", 6,
+            "Help staff with hardware, software and account problems."),
+]
+
+
+def sample_jobs(queries):
+    """Sample jobs matching any query word; all of them if none match."""
+    words = {w for q in queries for w in q.lower().split()}
+    matches = [j for j in SAMPLE_JOBS if any(w in f"{j['title']} {j['description']}".lower() for w in words)]
+    return [dict(j) for j in (matches or SAMPLE_JOBS)]
+
+
 def adzuna_configured():
     return bool(os.environ.get("ADZUNA_APP_ID", "").strip() and os.environ.get("ADZUNA_APP_KEY", "").strip())
 
@@ -194,4 +222,9 @@ def fetch_all(queries, location=""):
                     info["status"] = "error"
                 elif info["detail"]:
                     info["status"] = "partial"
+    live = [s for s in sources.values() if s["status"] != "skipped"]
+    if not jobs and live and all(s["status"] == "error" for s in live):
+        jobs = sample_jobs(queries)
+        sources["Sample data"] = {"status": "ok", "count": len(jobs),
+                                  "detail": "all live sources failed, showing sample jobs"}
     return jobs, sources
