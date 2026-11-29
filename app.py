@@ -180,6 +180,34 @@ def discover_jobs():
     return jsonify(jobs=jobs, sources=sources)
 
 
+@app.post("/api/discover/save")
+@login_required
+def save_discovered_job():
+    data = request.get_json(silent=True) or {}
+
+    def text(key, limit=300):
+        return str(data.get(key) or "").strip()[:limit]
+
+    title, company, url = text("title"), text("company"), text("url", 1000)
+    if not title or not company:
+        return jsonify(error="Title and company are required"), 400
+    if not url.lower().startswith(("http://", "https://")):
+        return jsonify(error="A valid http(s) link is required"), 400
+
+    conn = db.get_db()
+    if conn.execute("SELECT 1 FROM jobs WHERE user_id = ? AND link = ?", (current_user_id(), url)).fetchone():
+        return jsonify(error="You already saved this job"), 409
+    cur = conn.execute(
+        "INSERT INTO jobs (user_id, company, role, link, status, notes, description) "
+        "VALUES (?, ?, ?, ?, 'To apply', ?, ?)",
+        (current_user_id(), company, title, url, f"Found via {text('source', 40) or 'search'}",
+         text("description", 1500)),
+    )
+    conn.commit()
+    row = conn.execute("SELECT * FROM jobs WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return jsonify(dict(row)), 201
+
+
 EDITABLE_FIELDS = ("company", "role", "link", "status", "deadline", "notes", "description")
 
 
