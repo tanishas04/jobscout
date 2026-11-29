@@ -113,3 +113,16 @@ JSC-31 One set of status counts
 
 JSC-32 Add job button
 - 32.1 "+ Add job" button opens the form in a dialog (also used for editing)
+
+JSC-33 Colored stripe on each board column
+- 33.1 One color per status (purple, blue, amber, green, red)
+
+JSC-34 Light theme toggle
+- 34.1 Color roles as variables for both themes
+- 34.2 Toggle button in the header that remembers the choice
+
+JSC-35 Friendly empty states
+- 35.1 Empty board, empty columns, and no search matches
+- 35.2 Discover tab before a search and when nothing is found
+
+JSC-36 Pink-to-purple logo
