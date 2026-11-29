@@ -29,7 +29,7 @@
   <main id="app" hidden>
     <section id="board" class="board"></section>
     <form id="jobform" class="card wide">
-      <h2>Add a job</h2>
+      <h2 id="formtitle">Add a job</h2>
       <input name="company" placeholder="Company *" required>
       <input name="role" placeholder="Role *" required>
       <input name="link" placeholder="Job link">
@@ -37,7 +37,8 @@
       <label class="field">Status <select name="status" id="status"></select></label>
       <textarea name="description" rows="3" placeholder="Job description"></textarea>
       <textarea name="notes" rows="2" placeholder="Notes"></textarea>
-      <button type="submit">Save job</button>
+      <button type="submit" id="jobsubmit">Save job</button>
+      <button type="button" id="canceledit" class="ghost" hidden>Cancel edit</button>
       <p class="success" id="jobmsg"></p>
       <p class="error" id="joberr"></p>
     </form>

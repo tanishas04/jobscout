@@ -129,6 +129,21 @@ select {
   color: #6b7488;
 }
 
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+button.small {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+button.danger {
+  background: #d64545;
+}
+
 .badge {
   padding: 2px 8px;
   font-size: 12px;

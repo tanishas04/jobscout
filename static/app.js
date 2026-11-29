@@ -64,9 +64,12 @@ $("jobform").onsubmit = async (e) => {
   $("jobmsg").textContent = "";
   $("joberr").textContent = "";
   try {
-    const job = await api("/api/jobs", "POST", Object.fromEntries(new FormData(e.target)));
-    $("jobmsg").textContent = `Saved: ${job.role} at ${job.company} (${job.status})`;
-    e.target.reset();
+    const data = Object.fromEntries(new FormData(e.target));
+    const job = editingId
+      ? await api("/api/jobs/" + editingId, "PUT", data)
+      : await api("/api/jobs", "POST", data);
+    $("jobmsg").textContent = `${editingId ? "Updated" : "Saved"}: ${job.role} at ${job.company} (${job.status})`;
+    stopEditing();
     loadBoard();
   } catch (err) {
     $("joberr").textContent = err.message;
@@ -80,17 +83,65 @@ function esc(s) {
   return d.innerHTML;
 }
 
+let jobs = [];
+let editingId = null;
+
 async function loadBoard() {
-  const jobs = await api("/api/jobs");
+  jobs = await api("/api/jobs");
   $("board").innerHTML = STATUSES.map((status) => {
     const items = jobs.filter((j) => j.status === status);
     const cards = items.map((j) =>
       `<div class="job"><h4>${esc(j.role)}</h4><p>${esc(j.company)}</p>` +
       (j.deadline ? `<span class="badge">Due ${esc(j.deadline)}</span>` : "") +
-      `</div>`).join("");
+      `<div class="actions">` +
+      `<button type="button" class="small ghost" data-act="edit" data-id="${j.id}">Edit</button>` +
+      `<button type="button" class="small danger" data-act="delete" data-id="${j.id}">Delete</button>` +
+      `</div></div>`).join("");
     return `<div class="col"><h3>${status} <span>${items.length}</span></h3>${cards}</div>`;
   }).join("");
 }
+
+// ---------- edit and delete ----------
+function startEditing(job) {
+  editingId = job.id;
+  const form = $("jobform");
+  for (const key of ["company", "role", "link", "deadline", "status", "description", "notes"]) {
+    form.elements[key].value = job[key] || "";
+  }
+  $("formtitle").textContent = "Edit job";
+  $("jobsubmit").textContent = "Update job";
+  $("canceledit").hidden = false;
+  $("jobmsg").textContent = "";
+  form.scrollIntoView({ behavior: "smooth" });
+}
+
+function stopEditing() {
+  editingId = null;
+  $("jobform").reset();
+  $("formtitle").textContent = "Add a job";
+  $("jobsubmit").textContent = "Save job";
+  $("canceledit").hidden = true;
+}
+
+$("canceledit").onclick = stopEditing;
+
+$("board").onclick = async (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const job = jobs.find((j) => String(j.id) === btn.dataset.id);
+  if (!job) return;
+  if (btn.dataset.act === "edit") {
+    startEditing(job);
+  } else if (confirm(`Delete "${job.role}" at ${job.company}?`)) {
+    try {
+      await api("/api/jobs/" + job.id, "DELETE");
+      if (editingId === job.id) stopEditing();
+      loadBoard();
+    } catch (err) {
+      $("joberr").textContent = err.message;
+    }
+  }
+};
 
 (async () => {
   const me = await api("/api/me");
