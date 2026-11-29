@@ -95,3 +95,9 @@ JSC-24 PROMPTS.md and FIXES.md (updated as we go)
 JSC-25 Report
 
 JSC-26 Presentation
+
+JSC-27 API.md (document each endpoint as it is built)
+
+JSC-28 DATA.md (document the tables and rules)
+
+JSC-29 TEST-CHECKLIST.md (manual test steps for the demo)
