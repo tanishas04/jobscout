@@ -3,6 +3,7 @@
 Every fetcher returns a list of dicts with the same keys:
 title, company, location, url, source, description, remote.
 """
+import html
 import json
 import re
 import urllib.parse
@@ -21,8 +22,15 @@ def get_json(url):
 
 
 def strip_html(text):
-    """Remove tags and collapse whitespace."""
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
+    """Remove tags and decode entities, then collapse whitespace.
+
+    Runs twice because some APIs return escaped markup (&lt;p&gt;) that only
+    becomes real tags after the first decode.
+    """
+    text = text or ""
+    for _ in range(2):
+        text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def make_job(title, company, location, url, source, description, remote):
@@ -53,3 +61,27 @@ def fetch_remotive(query):
         )
         for j in data.get("jobs", [])
     ]
+
+
+def fetch_arbeitnow(query, limit=25):
+    """Jobs from arbeitnow.com (no API key). The API has no search, so we filter by the query words."""
+    data = get_json("https://www.arbeitnow.com/api/job-board-api")
+    words = [w for w in query.lower().split() if w]
+    jobs = []
+    for j in data.get("data", []):
+        description = strip_html(j.get("description"))
+        searchable = f"{j.get('title', '')} {' '.join(j.get('tags') or [])} {description}".lower()
+        if words and not any(w in searchable for w in words):
+            continue
+        jobs.append(make_job(
+            j.get("title"),
+            j.get("company_name"),
+            j.get("location"),
+            j.get("url"),
+            "Arbeitnow",
+            description,
+            j.get("remote"),
+        ))
+        if len(jobs) >= limit:
+            break
+    return jobs
