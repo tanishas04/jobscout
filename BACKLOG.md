@@ -101,3 +101,15 @@ JSC-27 API.md (document each endpoint as it is built)
 JSC-28 DATA.md (document the tables and rules)
 
 JSC-29 TEST-CHECKLIST.md (manual test steps for the demo)
+
+## Look and feel
+
+JSC-30 Dark purple theme and pink logo
+- 30.1 Dark purple theme (colors as CSS variables)
+- 30.2 Pink logo in the header and as the browser tab icon
+
+JSC-31 One set of status counts
+- 31.1 Remove the status boxes from the dashboard (the board columns already show them)
+
+JSC-32 Add job button
+- 32.1 "+ Add job" button opens the form in a dialog (also used for editing)
