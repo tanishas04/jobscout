@@ -1,6 +1,23 @@
 const $ = (id) => document.getElementById(id);
 let registerMode = false;
 
+// ---------- theme: dark by default, light on request, remembered in this browser ----------
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("themebtn").textContent = theme === "light" ? "Dark mode" : "Light mode";
+}
+
+$("themebtn").onclick = () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(next);
+  try {
+    localStorage.setItem("jobscout_theme", next);
+  } catch {
+    // storage blocked (for example a private window): the choice just is not remembered
+  }
+};
+applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
 async function api(path, method = "GET", body) {
   const res = await fetch(path, {
     method,

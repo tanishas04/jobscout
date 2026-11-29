@@ -6,6 +6,10 @@
   <title>JobScout</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    /* Apply the saved theme before the page paints, so there is no flash of the wrong colors. */
+    try { if (localStorage.getItem("jobscout_theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+  </script>
 </head>
 <body>
   <header>
@@ -13,9 +17,12 @@
       <img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="28" height="28">
       <h1>JobScout</h1>
     </div>
-    <div id="userbox" hidden>
-      <span id="whoami"></span>
-      <button id="logout" type="button" class="ghost">Log out</button>
+    <div class="header-right">
+      <button id="themebtn" type="button" class="ghost small" aria-label="Switch between dark and light theme">Light mode</button>
+      <div id="userbox" hidden>
+        <span id="whoami"></span>
+        <button id="logout" type="button" class="ghost">Log out</button>
+      </div>
     </div>
   </header>
 
