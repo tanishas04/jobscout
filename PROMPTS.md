@@ -53,3 +53,19 @@ After the first request to proceed, the AI built a whole first version at once, 
 | JSC-10 to 17 | Discovery: preferences, three job sources in parallel, duplicates removed, results list, save, skip, hide saved, offline sample jobs |
 | JSC-18 to 21 | Skills profile, match score (offline and Claude), cover letter, interview questions |
 | JSC-23, 24, 27 to 29 | README, this file, API.md, DATA.md, TEST-CHECKLIST.md |
+| JSC-30 to 36 | Look and feel: dark purple theme, pink-to-purple logo, Add job pop-up, one set of status counts, colored column stripes, friendly empty states, light mode toggle |
+
+## 8. Changing the look and feel (JSC-30 to 36)
+After seeing the finished app, the user asked for a new design:
+- *"I want to change the UI. I want to make it black and not white, and I want to add a small logo in pink... I'll make it purple instead of blue."*
+- *"why is there two to apply, applied, interview, and all those boxes? Why are there two of it and not one?"* The AI explained (dashboard counts versus board columns) and removed the duplicates.
+- *"can I make add a job a separate button where they go to and click it to add the job?"* This became the **+ Add job** pop-up.
+- Asked "what else?", the AI suggested colored column stripes, a light theme toggle and friendly empty states. The user answered *"Let's do the colored stripes on each board column, and let's do a light theme toggle or a friendly empty state too. Also, can you make the logo also purple?"* The logo became a pink-to-purple gradient.
+- Looking at a screenshot of an empty account: *"why did the layout change"*, then *"I want all the five columns to always be visible with the no applications yet message"*.
+- *"Isn't find jobs for me and discover jobs the same thing? Can we just keep the discover jobs and remove the find jobs?"* The duplicate button was removed.
+
+## 9. Setting up real services
+- Asked how to get and add an Anthropic key and an Adzuna key, and what to enter for the organization name and website.
+- Decided: *"i dont want to spend anything"*, so no Anthropic key. The Claude features run in their fallback mode (offline scoring and templates).
+- Added a free Adzuna key to the git-ignored `.env`. The AI checked it with a test call that printed only a job count and job titles, never the key.
+- Reported: *"the sign up is not working"*. The AI reproduced it, found the cause (a blank `SECRET_KEY=` line in `.env`) and fixed it. See FIXES.md, row 10.

@@ -15,6 +15,9 @@ An honest record of what did not work the first time, and how each problem was f
 | 8 | JSC-20 | A mistyped file path created a stray folder with a leading space | Output listing after the write | Deleted only that folder; real project untouched |
 | 9 | General | `git push` reported exit code 255 even though it worked | Compared local and remote commit hashes | No code change; verified every push this way afterwards |
 | 10 | Sign-up | After sign-up the automatic login failed with a server error: the blank `SECRET_KEY=` line copied from `.env.example` made the session secret empty. Tests missed it because no `.env` existed until the user created one | The user reported that sign-up was not working; reproduced with a live login request (HTTP 500) and two failing tests | `load_secret_key()` treats a blank value as not set and uses the default; 5 tests added |
+| 11 | JSC-9.2 / 31 | The dashboard repeated every status count that the board columns already showed (two sets of the same boxes) | The user asked "why is there two of it?" | Removed the status tiles; the dashboard keeps total, response rate and upcoming deadlines (JSC-31) |
+| 12 | JSC-35 | The first empty state hid the five columns when there were no jobs, which changed the layout | The user asked "why did the layout change" and wanted the columns always visible | Columns now stay visible below the message (JSC-35.3) |
+| 13 | JSC-35 | The empty state had a "Find jobs for me" button that only switched to the Discover tab, duplicating the tab | The user asked if it was the same as Discover jobs | Removed the button (JSC-35.4) |
 
 ## Notes on code quality
 **Good**

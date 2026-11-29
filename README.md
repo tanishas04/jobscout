@@ -9,8 +9,10 @@ Built with generative AI (Claude Code) for a university course project. See [How
 - **Discover jobs:** set the roles, location and skills you have. JobScout searches Remotive, Arbeitnow and (optionally) Adzuna at the same time, removes duplicates, and ranks results by match score with a short reason.
 - **AI match score:** with a Claude API key, the best matches are re-scored by Claude. Without one, an offline keyword score is used.
 - **Review and save:** open the original posting, save a job to your tracker, or skip it for good. Jobs already in your tracker are hidden.
-- **Tracker board:** five columns (To apply, Applied, Interview, Offer, Rejected). Add, edit, delete, search, and drag cards between columns.
-- **Dashboard:** totals, counts per status, response rate and upcoming deadlines.
+- **Tracker board:** five color-striped columns (To apply, Applied, Interview, Offer, Rejected) that show how many jobs each holds. A **+ Add job** button opens the form in a pop-up (Edit uses the same pop-up). Search, delete, and drag cards between columns.
+- **Dashboard:** total applications, response rate and upcoming deadlines.
+- **Friendly empty states:** a welcome message when you have no applications yet, "No matches" for a search with no results, and hints on the Discover tab.
+- **Look and feel:** dark purple theme with a pink-to-purple logo, and a **Light mode / Dark mode** toggle that remembers your choice.
 - **AI helper:** cover letter and interview questions for any saved job (Claude, with a built-in template when no key is set).
 - **Works offline:** if every live source fails, sample jobs are shown so the app and demo still work.
 
@@ -33,14 +35,14 @@ Copy `.env.example` to `.env` and fill in what you want. `.env` is git-ignored, 
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Claude match scores, cover letters, interview questions | Offline scoring and templates |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `ADZUNA_COUNTRY` | Adds Adzuna (good Canadian coverage). Free keys at developer.adzuna.com | Adzuna is skipped |
-| `SECRET_KEY` | Signs login sessions. Set a long random value before deploying | A development default is used |
+| `SECRET_KEY` | Signs login sessions. Set a long random value before deploying | A development default is used (a blank value counts as not set) |
 | `JOBSCOUT_DB` | Path of the database file | `jobscout.db` next to `app.py` |
 
 ## Tests
 ```bash
 python -m pytest -q
 ```
-About 150 automated tests. They use a temporary database and never call real APIs. For a manual walkthrough see [TEST-CHECKLIST.md](TEST-CHECKLIST.md).
+About 160 automated tests. They use a temporary database and never call real APIs or use real keys. For a manual walkthrough see [TEST-CHECKLIST.md](TEST-CHECKLIST.md).
 
 ## Project layout
 | Path | Purpose |
@@ -68,6 +70,7 @@ The project was built ticket by ticket with Claude Code, one small part per comm
 - Location filtering applies to Adzuna only; the other sources do not support it.
 - Skipped jobs are remembered per browser, not on the server.
 - Drag and drop works with a mouse, not on touch screens.
+- The Claude-powered features (AI match scores, cover letters, interview questions) were tested with simulated replies and have not been run against the live Claude API, because that needs a paid key. They fall back to offline scoring and templates when no key is set.
 - Runs on Flask's development server and is not hardened for public deployment (no CSRF protection, a development secret key by default).
 
 ## License
