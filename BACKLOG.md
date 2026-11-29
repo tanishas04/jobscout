@@ -125,5 +125,6 @@ JSC-35 Friendly empty states
 - 35.1 Empty board, empty columns, and no search matches
 - 35.2 Discover tab before a search and when nothing is found
 - 35.3 Keep the five columns visible below the message when the board is empty
+- 35.4 Remove the "Find jobs for me" button (the Discover jobs tab already does that)
 
 JSC-36 Pink-to-purple logo

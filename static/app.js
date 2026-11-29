@@ -121,7 +121,7 @@ async function loadBoard() {
   $("emptytitle").textContent = term ? "No matches" : "No applications yet";
   $("emptytext").textContent = term
     ? `Nothing matches "${term}". Try a different word, or clear the search.`
-    : "Add a job you found, or let JobScout find some for you.";
+    : "Add a job you found, or open the Discover jobs tab to find some.";
   $("emptyactions").hidden = Boolean(term);
   $("board").innerHTML = STATUSES.map((status) => {
     const items = jobs.filter((j) => j.status === status);
@@ -141,7 +141,6 @@ async function loadBoard() {
 }
 
 $("emptyadd").onclick = () => $("addbtn").click();
-$("emptydiscover").onclick = () => showTab("discover");
 
 async function loadStats() {
   const s = await api("/api/stats");
