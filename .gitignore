@@ -224,3 +224,7 @@ __marimo__/
 
 # JobScout local database
 jobscout.db
+
+# Course deliverables kept local only
+REPORT.md
+PRESENTATION.md
