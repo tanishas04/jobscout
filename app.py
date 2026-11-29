@@ -130,6 +130,38 @@ def stats():
     )
 
 
+def read_preferences(user_id):
+    row = db.get_db().execute("SELECT * FROM preferences WHERE user_id = ?", (user_id,)).fetchone()
+    if row is None:
+        return {"roles": "", "location": "", "remote_only": False}
+    return {"roles": row["roles"], "location": row["location"], "remote_only": bool(row["remote_only"])}
+
+
+@app.get("/api/preferences")
+@login_required
+def get_preferences():
+    return jsonify(read_preferences(current_user_id()))
+
+
+@app.put("/api/preferences")
+@login_required
+def save_preferences():
+    data = request.get_json(silent=True) or {}
+    roles = str(data.get("roles") or "").strip()
+    location = str(data.get("location") or "").strip()
+    if len(roles) > 300 or len(location) > 100:
+        return jsonify(error="Roles (max 300 characters) or location (max 100) is too long"), 400
+    conn = db.get_db()
+    conn.execute(
+        "INSERT INTO preferences (user_id, roles, location, remote_only) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(user_id) DO UPDATE SET roles = excluded.roles, "
+        "location = excluded.location, remote_only = excluded.remote_only",
+        (current_user_id(), roles, location, 1 if data.get("remote_only") else 0),
+    )
+    conn.commit()
+    return jsonify(read_preferences(current_user_id()))
+
+
 EDITABLE_FIELDS = ("company", "role", "link", "status", "deadline", "notes", "description")
 
 
