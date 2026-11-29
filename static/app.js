@@ -205,10 +205,32 @@ function el(tag, className, text) {
   return node;
 }
 
+// Skipped jobs are remembered in this browser (per user) so they do not come back.
+const skipKey = () => "jobscout_skipped_" + $("whoami").textContent;
+
+function skippedUrls() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(skipKey()) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function rememberSkipped(url) {
+  try {
+    const urls = skippedUrls();
+    urls.add(url);
+    localStorage.setItem(skipKey(), JSON.stringify([...urls].slice(-500)));
+  } catch {
+    // storage unavailable: the job is just hidden until the next search
+  }
+}
+
 function renderResults(list) {
   const box = $("results");
   box.innerHTML = "";
-  for (const j of list) {
+  const skipped = skippedUrls();
+  for (const j of list.filter((job) => !skipped.has(job.url))) {
     const row = el("div", "result");
     const info = el("div");
     info.append(
@@ -238,7 +260,13 @@ function renderResults(list) {
         save.disabled = false;
       }
     };
-    buttons.append(save);
+    const skip = el("button", "small ghost", "Skip");
+    skip.type = "button";
+    skip.onclick = () => {
+      rememberSkipped(j.url);
+      row.remove();
+    };
+    buttons.append(save, skip);
     row.append(info, buttons);
     box.append(row);
   }
