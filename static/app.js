@@ -99,6 +99,17 @@ async function loadBoard() {
       `</div></div>`).join("");
     return `<div class="col" data-status="${status}"><h3>${status} <span>${items.length}</span></h3>${cards}</div>`;
   }).join("");
+  loadStats();
+}
+
+async function loadStats() {
+  const s = await api("/api/stats");
+  const tile = (value, label) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`;
+  $("stats").innerHTML =
+    tile(s.total, "Total applications") +
+    STATUSES.map((k) => tile(s.counts[k], k)).join("") +
+    tile(s.response_rate + "%", "Response rate") +
+    tile(s.upcoming_deadlines, "Upcoming deadlines");
 }
 
 let searchTimer;
