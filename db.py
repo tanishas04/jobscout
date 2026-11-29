@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS preferences (
     roles TEXT NOT NULL DEFAULT '',
     location TEXT NOT NULL DEFAULT '',
     remote_only INTEGER NOT NULL DEFAULT 0,
+    profile TEXT NOT NULL DEFAULT '',
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 """
@@ -56,5 +57,13 @@ def init_db():
     """Create tables if they do not exist yet."""
     conn = sqlite3.connect(DB_PATH)
     conn.executescript(SCHEMA)
+    migrate(conn)
     conn.commit()
     conn.close()
+
+
+def migrate(conn):
+    """Add columns that older database files are missing."""
+    columns = [row[1] for row in conn.execute("PRAGMA table_info(preferences)")]
+    if "profile" not in columns:
+        conn.execute("ALTER TABLE preferences ADD COLUMN profile TEXT NOT NULL DEFAULT ''")

@@ -28,29 +28,34 @@ def test_preferences_require_login(client):
 
 def test_new_user_gets_empty_defaults(client):
     login(client, "prefs0")
-    assert client.get("/api/preferences").get_json() == {"roles": "", "location": "", "remote_only": False}
+    assert client.get("/api/preferences").get_json() == {
+        "roles": "", "location": "", "remote_only": False, "profile": ""}
 
 
 def test_save_and_read_back(client):
     login(client, "prefs1")
     r = client.put("/api/preferences", json={"roles": " junior developer, data analyst ",
-                                             "location": "Toronto", "remote_only": True})
+                                             "location": "Toronto", "remote_only": True,
+                                             "profile": " Python, SQL, Flask "})
     assert r.status_code == 200
     assert client.get("/api/preferences").get_json() == {
-        "roles": "junior developer, data analyst", "location": "Toronto", "remote_only": True}
+        "roles": "junior developer, data analyst", "location": "Toronto", "remote_only": True,
+        "profile": "Python, SQL, Flask"}
 
 
 def test_saving_again_replaces_the_old_values(client):
     login(client, "prefs2")
-    client.put("/api/preferences", json={"roles": "chef", "remote_only": True})
+    client.put("/api/preferences", json={"roles": "chef", "remote_only": True, "profile": "cooking"})
     client.put("/api/preferences", json={"roles": "developer"})
-    assert client.get("/api/preferences").get_json() == {"roles": "developer", "location": "", "remote_only": False}
+    assert client.get("/api/preferences").get_json() == {
+        "roles": "developer", "location": "", "remote_only": False, "profile": ""}
 
 
 def test_too_long_values_rejected(client):
     login(client, "prefs3")
     assert client.put("/api/preferences", json={"roles": "x" * 301}).status_code == 400
     assert client.put("/api/preferences", json={"location": "y" * 101}).status_code == 400
+    assert client.put("/api/preferences", json={"profile": "z" * 3001}).status_code == 400
 
 
 def test_each_user_has_their_own_preferences(client):
