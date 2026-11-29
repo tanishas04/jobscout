@@ -17,6 +17,7 @@ function showLoggedIn(username) {
   $("app").hidden = false;
   $("userbox").hidden = false;
   $("whoami").textContent = username;
+  loadBoard();
 }
 
 function showLoggedOut() {
@@ -66,10 +67,30 @@ $("jobform").onsubmit = async (e) => {
     const job = await api("/api/jobs", "POST", Object.fromEntries(new FormData(e.target)));
     $("jobmsg").textContent = `Saved: ${job.role} at ${job.company} (${job.status})`;
     e.target.reset();
+    loadBoard();
   } catch (err) {
     $("joberr").textContent = err.message;
   }
 };
+
+// ---------- board ----------
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s ?? "";
+  return d.innerHTML;
+}
+
+async function loadBoard() {
+  const jobs = await api("/api/jobs");
+  $("board").innerHTML = STATUSES.map((status) => {
+    const items = jobs.filter((j) => j.status === status);
+    const cards = items.map((j) =>
+      `<div class="job"><h4>${esc(j.role)}</h4><p>${esc(j.company)}</p>` +
+      (j.deadline ? `<span class="badge">Due ${esc(j.deadline)}</span>` : "") +
+      `</div>`).join("");
+    return `<div class="col"><h3>${status} <span>${items.length}</span></h3>${cards}</div>`;
+  }).join("");
+}
 
 (async () => {
   const me = await api("/api/me");
