@@ -264,17 +264,29 @@ button.danger {
 }
 
 .col {
+  --stripe: var(--border);
   min-height: 120px;
   padding: 10px;
   background: var(--surface-2);
+  border-top: 4px solid var(--stripe);
   border-radius: 10px;
 }
+
+.col[data-status="To apply"] { --stripe: #a78bfa; }
+.col[data-status="Applied"] { --stripe: #38bdf8; }
+.col[data-status="Interview"] { --stripe: #fbbf24; }
+.col[data-status="Offer"] { --stripe: #4ade80; }
+.col[data-status="Rejected"] { --stripe: #f87171; }
 
 .col h3 {
   display: flex;
   justify-content: space-between;
   margin: 2px 4px 10px;
   font-size: 14px;
+}
+
+.col h3 span {
+  color: var(--stripe);
 }
 
 .col.over {
