@@ -224,6 +224,21 @@ function renderResults(list) {
       link.rel = "noopener noreferrer";
       buttons.append(link);
     }
+    const save = el("button", "small", "Save");
+    save.type = "button";
+    save.onclick = async () => {
+      save.disabled = true;
+      try {
+        await api("/api/discover/save", "POST", j);
+        $("discstatus").textContent = `Saved "${j.title}" to My applications (To apply).`;
+        row.remove();
+        loadBoard();
+      } catch (err) {
+        $("discstatus").textContent = err.message;
+        save.disabled = false;
+      }
+    };
+    buttons.append(save);
     row.append(info, buttons);
     box.append(row);
   }
