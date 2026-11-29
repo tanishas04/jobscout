@@ -175,6 +175,9 @@ def discover_jobs():
         return jsonify(error="Save the roles you want first"), 400
     jobs, sources = discover.fetch_all(roles, prefs["location"])
     jobs = discover.dedupe(jobs)
+    saved = {r["link"] for r in db.get_db().execute(
+        "SELECT link FROM jobs WHERE user_id = ?", (current_user_id(),))}
+    jobs = [j for j in jobs if j["url"] not in saved]  # already in your tracker
     if prefs["remote_only"]:
         jobs = [j for j in jobs if j["remote"]]
     return jsonify(jobs=jobs, sources=sources)
