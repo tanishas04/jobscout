@@ -128,3 +128,9 @@ JSC-35 Friendly empty states
 - 35.4 Remove the "Find jobs for me" button (the Discover jobs tab already does that)
 
 JSC-36 Pink-to-purple logo
+
+JSC-37 Clean literal \n text out of job descriptions
+- 37.1 Treat backslash-n, backslash-r and backslash-t sent by some job APIs as spaces
+
+JSC-38 Phone-width header
+- 38.1 Let the header wrap on narrow screens so nothing collides

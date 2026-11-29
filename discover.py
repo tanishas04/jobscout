@@ -32,6 +32,8 @@ def strip_html(text):
     text = text or ""
     for _ in range(2):
         text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    # Some APIs (Adzuna) send the two characters backslash + n instead of a real line break.
+    text = re.sub(r"\\[nrt]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 

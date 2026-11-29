@@ -18,6 +18,7 @@ An honest record of what did not work the first time, and how each problem was f
 | 11 | JSC-9.2 / 31 | The dashboard repeated every status count that the board columns already showed (two sets of the same boxes) | The user asked "why is there two of it?" | Removed the status tiles; the dashboard keeps total, response rate and upcoming deadlines (JSC-31) |
 | 12 | JSC-35 | The first empty state hid the five columns when there were no jobs, which changed the layout | The user asked "why did the layout change" and wanted the columns always visible | Columns now stay visible below the message (JSC-35.3) |
 | 13 | JSC-35 | The empty state had a "Find jobs for me" button that only switched to the Discover tab, duplicating the tab | The user asked if it was the same as Discover jobs | Removed the button (JSC-35.4) |
+| 14 | JSC-37 | Adzuna job descriptions showed literal `\n` text (backslash and n instead of line breaks), making the cards hard to read | Found while taking screenshots of the real app for the report | `strip_html` treats those sequences as spaces; 6 tests added |
 
 ## Notes on code quality
 **Good**
