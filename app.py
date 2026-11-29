@@ -174,6 +174,7 @@ def discover_jobs():
     if not roles:
         return jsonify(error="Save the roles you want first"), 400
     jobs, sources = discover.fetch_all(roles, prefs["location"])
+    jobs = discover.dedupe(jobs)
     if prefs["remote_only"]:
         jobs = [j for j in jobs if j["remote"]]
     return jsonify(jobs=jobs, sources=sources)

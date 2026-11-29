@@ -117,6 +117,23 @@ def fetch_adzuna(query, location=""):
     return jobs
 
 
+def _key(text):
+    return re.sub(r"[^a-z0-9]+", "", (text or "").lower())
+
+
+def dedupe(jobs):
+    """Drop jobs without a link and repeats of the same company + title (first one wins)."""
+    seen, unique = set(), []
+    for j in jobs:
+        key = (_key(j["company"]), _key(j["title"]))
+        if not j["url"] or key in seen or j["url"] in seen:
+            continue
+        seen.add(key)
+        seen.add(j["url"])
+        unique.append(j)
+    return unique
+
+
 def adzuna_configured():
     return bool(os.environ.get("ADZUNA_APP_ID", "").strip() and os.environ.get("ADZUNA_APP_KEY", "").strip())
 
