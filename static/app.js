@@ -197,6 +197,61 @@ prefsForm.onsubmit = async (e) => {
   }
 };
 
+// ---------- discover: find and review jobs ----------
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderResults(list) {
+  const box = $("results");
+  box.innerHTML = "";
+  for (const j of list) {
+    const row = el("div", "result");
+    const info = el("div");
+    info.append(
+      el("h4", "", j.title),
+      el("p", "", `${j.company} - ${j.location || "location n/a"}${j.remote ? " (remote)" : ""} - via ${j.source}`),
+      el("p", "", j.description.length > 220 ? j.description.slice(0, 220) + "..." : j.description),
+    );
+    const buttons = el("div", "btns");
+    if (/^https?:\/\//i.test(j.url)) {
+      const link = el("a", "btn", "View / Apply");
+      link.href = j.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      buttons.append(link);
+    }
+    row.append(info, buttons);
+    box.append(row);
+  }
+}
+
+$("findjobs").onclick = async () => {
+  $("prefsmsg").textContent = "";
+  $("prefserr").textContent = "";
+  $("discstatus").textContent = "Searching job sources...";
+  $("results").innerHTML = "";
+  try {
+    await api("/api/preferences", "PUT", {
+      roles: prefsForm.elements.roles.value,
+      location: prefsForm.elements.location.value,
+      remote_only: prefsForm.elements.remote_only.checked,
+    });
+    const r = await api("/api/discover");
+    const sources = Object.entries(r.sources)
+      .map(([name, s]) => `${name}: ${s.status === "ok" ? s.count + " jobs" : s.status}`)
+      .join(" | ");
+    $("discstatus").textContent = `${r.jobs.length} jobs found. ${sources}`;
+    renderResults(r.jobs);
+  } catch (err) {
+    $("discstatus").textContent = "";
+    $("prefserr").textContent = err.message;
+  }
+};
+
 // ---------- drag and drop ----------
 $("board").addEventListener("dragstart", (e) => {
   const card = e.target.closest(".job");
