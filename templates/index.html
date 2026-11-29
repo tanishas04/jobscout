@@ -6,6 +6,11 @@
   <title>JobScout: find, rank and track jobs</title>
   <meta name="description" content="JobScout searches several job boards at once, ranks the results by how well they match your skills, and keeps every application on one board.">
   <meta name="theme-color" content="#0d0c12">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JobScout: find, rank and track jobs">
+  <meta property="og:description" content="Search several job boards at once, see the best matches first, and keep every application on one board.">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script>
@@ -27,7 +32,11 @@
         <a class="nav-link active" id="tab-tracker" href="#/applications">Applications</a>
         <a class="nav-link" id="tab-discover" href="#/discover">Discover</a>
       </nav>
-      <nav class="nav-links" id="publicnav" aria-label="Main"></nav>
+      <nav class="nav-links" id="publicnav" aria-label="Main">
+        <a class="nav-link" href="#how">How it works</a>
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </nav>
 
       <div class="nav-right">
         <button id="themebtn" type="button" class="linkbtn" aria-label="Switch between dark and light theme">Light mode</button>
@@ -45,6 +54,153 @@
   </header>
 
   <main id="main">
+    <!-- public landing page (shown to visitors who are not signed in) -->
+    <div id="landing" hidden>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Job search, organized</p>
+            <h1>Every job search in one place</h1>
+            <p class="lead">JobScout searches several job boards at once, ranks the results by how well they match your skills, and keeps every application on one board.</p>
+            <div class="hero-cta">
+              <a class="btn primary lg" href="#/signup">Create a free account</a>
+              <a class="btn secondary lg" href="#how">See how it works</a>
+            </div>
+            <p class="hero-note">Searches Remotive, Arbeitnow and Adzuna. No email needed.</p>
+          </div>
+          <figure class="browser hero-media">
+            <div class="browser-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">localhost:5000/#/applications</span></div>
+            <img class="shot-dark" src="{{ url_for('static', filename='img/shot-board-dark.webp') }}" alt="The JobScout applications board with five columns" width="1500" height="950">
+            <img class="shot-light" src="{{ url_for('static', filename='img/shot-board-light.webp') }}" alt="The JobScout applications board with five columns" width="1500" height="950">
+          </figure>
+        </div>
+      </section>
+
+      <section id="how" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>How it works</h2>
+            <p>Three steps, and you never open ten tabs again.</p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <img src="{{ url_for('static', filename='img/step-search.svg') }}" alt="" width="320" height="220" loading="lazy">
+              <p class="num">Step 1</p>
+              <h3>Say what you want</h3>
+              <p>List the roles and the skills you have, add a location, and choose remote only if you like.</p>
+            </article>
+            <article class="step">
+              <img src="{{ url_for('static', filename='img/step-rank.svg') }}" alt="" width="320" height="220" loading="lazy">
+              <p class="num">Step 2</p>
+              <h3>See the best matches first</h3>
+              <p>Every job gets a match score from 0 to 100 and a short reason, so you start with the ones that fit.</p>
+            </article>
+            <article class="step">
+              <img src="{{ url_for('static', filename='img/step-track.svg') }}" alt="" width="320" height="220" loading="lazy">
+              <p class="num">Step 3</p>
+              <h3>Track every application</h3>
+              <p>Save a job and drag it from To apply to Applied, Interview and Offer as your search moves on.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section alt">
+        <div class="container">
+          <div class="feature">
+            <div>
+              <p class="eyebrow">Discover</p>
+              <h2>Many boards, one list</h2>
+              <p>JobScout searches Remotive, Arbeitnow and Adzuna at the same time, removes the duplicates, and shows each job once with a link to the original posting.</p>
+              <ul class="checks">
+                <li>Skip a job and it stays hidden</li>
+                <li>Jobs you saved never come back</li>
+                <li>Works offline with sample jobs if the sources are down</li>
+              </ul>
+            </div>
+            <figure class="browser">
+              <div class="browser-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">localhost:5000/#/discover</span></div>
+              <img class="shot-dark" src="{{ url_for('static', filename='img/shot-discover-dark.webp') }}" alt="Job search results ranked by match score" width="1500" height="950" loading="lazy">
+              <img class="shot-light" src="{{ url_for('static', filename='img/shot-discover-light.webp') }}" alt="Job search results ranked by match score" width="1500" height="950" loading="lazy">
+            </figure>
+          </div>
+
+          <div class="feature reverse">
+            <div>
+              <p class="eyebrow">Apply</p>
+              <h2>A draft for every application</h2>
+              <p>Open any saved job and get a cover letter or a list of interview questions. They use the job description and the skills you listed.</p>
+              <ul class="checks">
+                <li>Tailored by Claude when you add an API key</li>
+                <li>Clear templates when you do not</li>
+                <li>Copy with one click</li>
+              </ul>
+            </div>
+            <figure class="browser">
+              <div class="browser-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">localhost:5000/#/applications</span></div>
+              <img class="shot-dark" src="{{ url_for('static', filename='img/shot-letter-dark.webp') }}" alt="A cover letter draft in a pop-up" width="1500" height="950" loading="lazy">
+              <img class="shot-light" src="{{ url_for('static', filename='img/shot-letter-light.webp') }}" alt="A cover letter draft in a pop-up" width="1500" height="950" loading="lazy">
+            </figure>
+          </div>
+
+          <div class="feature">
+            <div>
+              <p class="eyebrow">Anywhere</p>
+              <h2>Made for long search sessions</h2>
+              <p>Dark and light themes, a layout that works on your phone, and a board that remembers where every application stands.</p>
+              <ul class="checks">
+                <li>Dark mode or light mode, your choice</li>
+                <li>A summary of your applications, response rate and deadlines</li>
+                <li>Search your own applications in a second</li>
+              </ul>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone">
+                <img class="shot-dark" src="{{ url_for('static', filename='img/shot-phone-dark.webp') }}" alt="JobScout on a phone" width="780" height="1600" loading="lazy">
+                <img class="shot-light" src="{{ url_for('static', filename='img/shot-phone-light.webp') }}" alt="JobScout on a phone" width="780" height="1600" loading="lazy">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="section">
+        <div class="container narrow">
+          <div class="section-head">
+            <h2>Questions</h2>
+          </div>
+          <details>
+            <summary>Is JobScout free?</summary>
+            <p>Yes. It is a university course project, so there is nothing to buy. The optional AI features use your own Claude API key, which is not free.</p>
+          </details>
+          <details>
+            <summary>Where do the jobs come from?</summary>
+            <p>From public job APIs: Remotive, Arbeitnow and Adzuna. Every job links back to the original posting, where you apply.</p>
+          </details>
+          <details>
+            <summary>Why not LinkedIn or Indeed?</summary>
+            <p>Their terms forbid scraping and they block bots, so JobScout does not use them. You can still add a job from any site by hand.</p>
+          </details>
+          <details>
+            <summary>Do I need an AI key?</summary>
+            <p>No. Without one, match scores use a keyword method and cover letters use a template. Add a Claude API key to get tailored versions.</p>
+          </details>
+          <details>
+            <summary>Is my data private?</summary>
+            <p>Each account only sees its own applications, and passwords are stored hashed. Your data lives in the database of whoever runs JobScout, and this is a course project, so please do not store sensitive information.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="container cta">
+        <div class="cta-box">
+          <h2>Start tracking your job search</h2>
+          <p>Create an account in a few seconds and add your first job.</p>
+          <a class="btn primary lg" href="#/signup">Create a free account</a>
+        </div>
+      </section>
+    </div>
+
     <!-- sign in / register -->
     <section id="auth" class="auth" hidden>
       <div class="container auth-grid">
