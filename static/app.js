@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 let registerMode = false;
+let currentUser = null;
 
 // ---------- theme: dark by default, light on request, remembered in this browser ----------
 function applyTheme(theme) {
@@ -29,31 +30,116 @@ async function api(path, method = "GET", body) {
   return data;
 }
 
+// ---------- small helpers ----------
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s ?? "";
+  return d.innerHTML;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Company "logos": the first letter on a color taken from the name, like a job board does.
+function hueFor(text) {
+  let h = 0;
+  for (const ch of text || "") h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+function initial(text) {
+  const m = (text || "").match(/[A-Za-z0-9]/);
+  return m ? m[0].toUpperCase() : "?";
+}
+function avatarHtml(name) {
+  return `<span class="avatar" style="--h:${hueFor(name)}" aria-hidden="true">${esc(initial(name))}</span>`;
+}
+
+// ---------- routes: real-looking URLs (#/applications, #/discover, #/login, #/signup) ----------
+const PAGE_TITLES = {
+  home: "JobScout: find, rank and track jobs",
+  login: "Log in | JobScout",
+  signup: "Create your account | JobScout",
+  applications: "Applications | JobScout",
+  discover: "Discover jobs | JobScout",
+};
+const APP_ROUTES = ["applications", "discover"];
+
+function currentRoute() {
+  return location.hash.replace(/^#\/?/, "").split("?")[0];
+}
+
+function setVisible(id, on) {
+  const node = $(id);
+  if (node) node.hidden = !on;
+}
+
+function syncAuthText() {
+  const signup = registerMode;
+  $("authtitle").textContent = signup ? "Create your account" : "Welcome back";
+  $("authsub").textContent = signup ? "Pick a username and a password. No email needed." : "Log in to see your applications.";
+  $("authsubmit").textContent = signup ? "Create account" : "Log in";
+  $("authswitchtext").textContent = signup ? "Already have an account? " : "No account yet? ";
+  $("toggleauth").textContent = signup ? "Log in" : "Create one";
+  $("toggleauth").setAttribute("href", signup ? "#/login" : "#/signup");
+  $("password").autocomplete = signup ? "new-password" : "current-password";
+  $("autherr").textContent = "";
+}
+
+function route() {
+  let r = currentRoute();
+  let view;
+  if (currentUser) {
+    view = r === "discover" ? "discover" : "applications";
+    if (r !== view) history.replaceState(null, "", "#/" + view);
+  } else if (r === "login" || r === "signup" || APP_ROUTES.includes(r) || !$("landing")) {
+    view = r === "signup" ? "signup" : "login";
+    if (APP_ROUTES.includes(r)) history.replaceState(null, "", "#/login");
+  } else {
+    view = "home";
+  }
+  registerMode = view === "signup";
+
+  setVisible("landing", view === "home");
+  setVisible("auth", view === "login" || view === "signup");
+  setVisible("app", view === "applications" || view === "discover");
+  setVisible("tracker", view === "applications");
+  setVisible("discover", view === "discover");
+  setVisible("appnav", Boolean(currentUser));
+  setVisible("publicnav", !currentUser);
+  setVisible("userbox", Boolean(currentUser));
+  setVisible("guestbox", !currentUser);
+
+  for (const [id, name] of [["tab-tracker", "applications"], ["tab-discover", "discover"]]) {
+    $(id).classList.toggle("active", view === name);
+    if (view === name) $(id).setAttribute("aria-current", "page");
+    else $(id).removeAttribute("aria-current");
+  }
+  if (view === "login" || view === "signup") syncAuthText();
+  document.title = PAGE_TITLES[view];
+}
+window.addEventListener("hashchange", route);
+
 function showLoggedIn(username) {
-  $("auth").hidden = true;
-  $("app").hidden = false;
-  $("userbox").hidden = false;
+  currentUser = username;
   $("whoami").textContent = username;
+  $("useravatar").style.setProperty("--h", hueFor(username));
+  $("useravatar").textContent = initial(username);
   loadBoard();
   loadPrefs();
+  route();
 }
 
 function showLoggedOut() {
-  $("auth").hidden = false;
-  $("app").hidden = true;
-  $("userbox").hidden = true;
+  currentUser = null;
   $("password").value = "";
+  $("whoami").textContent = "";
+  location.hash = "#/";
+  route();
 }
-
-$("toggleauth").onclick = (e) => {
-  e.preventDefault();
-  registerMode = !registerMode;
-  $("authtitle").textContent = registerMode ? "Register" : "Log in";
-  $("authsubmit").textContent = registerMode ? "Create account" : "Log in";
-  $("toggleauth").textContent = registerMode ? "Have an account? Log in" : "No account? Register";
-  $("password").autocomplete = registerMode ? "new-password" : "current-password";
-  $("autherr").textContent = "";
-};
 
 $("authform").onsubmit = async (e) => {
   e.preventDefault();
@@ -63,6 +149,7 @@ $("authform").onsubmit = async (e) => {
     const user = await api("/api/login", "POST", creds);
     $("autherr").textContent = "";
     showLoggedIn(user.username);
+    location.hash = "#/applications";
   } catch (err) {
     $("autherr").textContent = err.message;
   }
@@ -73,7 +160,14 @@ $("logout").onclick = async () => {
   showLoggedOut();
 };
 
-// ---------- add job ----------
+// ---------- dialogs: close with the X, Cancel, Esc, or a click on the dim background ----------
+for (const dlg of document.querySelectorAll("dialog")) {
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+}
+
+// ---------- add / edit job ----------
 const STATUSES = ["To apply", "Applied", "Interview", "Offer", "Rejected"];
 $("status").innerHTML = STATUSES.map((s) => `<option>${s}</option>`).join("");
 
@@ -104,12 +198,6 @@ $("jobform").onsubmit = async (e) => {
 };
 
 // ---------- board ----------
-function esc(s) {
-  const d = document.createElement("div");
-  d.textContent = s ?? "";
-  return d.innerHTML;
-}
-
 let jobs = [];
 let editingId = null;
 
@@ -118,24 +206,28 @@ async function loadBoard() {
   jobs = await api("/api/jobs?q=" + encodeURIComponent(term));
   const noJobs = jobs.length === 0;
   $("boardempty").hidden = !noJobs; // the five columns always stay visible below this message
+  $("emptyimg").src = "/static/img/" + (term ? "empty-search.svg" : "empty-board.svg");
   $("emptytitle").textContent = term ? "No matches" : "No applications yet";
   $("emptytext").textContent = term
     ? `Nothing matches "${term}". Try a different word, or clear the search.`
-    : "Add a job you found, or open the Discover jobs tab to find some.";
+    : "Add a job you found, or open the Discover tab to find some.";
   $("emptyactions").hidden = Boolean(term);
   $("board").innerHTML = STATUSES.map((status) => {
     const items = jobs.filter((j) => j.status === status);
     const cards = items.map((j) =>
-      `<div class="job" draggable="true" data-id="${j.id}"><h4>${esc(j.role)}</h4><p>${esc(j.company)}</p>` +
-      (j.deadline ? `<span class="badge">Due ${esc(j.deadline)}</span>` : "") +
-      `<div class="actions">` +
-      `<button type="button" class="small" data-act="letter" data-id="${j.id}">Cover letter</button>` +
-      `<button type="button" class="small" data-act="questions" data-id="${j.id}">Interview Qs</button>` +
-      `<button type="button" class="small ghost" data-act="edit" data-id="${j.id}">Edit</button>` +
-      `<button type="button" class="small danger" data-act="delete" data-id="${j.id}">Delete</button>` +
-      `</div></div>`).join("");
+      `<article class="job" draggable="true" data-id="${j.id}">` +
+      `<div class="job-top">${avatarHtml(j.company)}<div class="job-main"><h4>${esc(j.role)}</h4><p>${esc(j.company)}</p></div></div>` +
+      (j.deadline ? `<div class="job-tags"><span class="tag due">Due ${esc(j.deadline)}</span></div>` : "") +
+      `<div class="job-actions">` +
+      `<div class="action-group">` +
+      `<button type="button" class="linkbtn" data-act="letter" data-id="${j.id}">Cover letter</button>` +
+      `<button type="button" class="linkbtn" data-act="questions" data-id="${j.id}">Interview prep</button>` +
+      `</div><div class="action-group">` +
+      `<button type="button" class="linkbtn" data-act="edit" data-id="${j.id}">Edit</button>` +
+      `<button type="button" class="linkbtn danger" data-act="delete" data-id="${j.id}">Delete</button>` +
+      `</div></div></article>`).join("");
     const body = cards || `<p class="empty">Nothing here yet</p>`;
-    return `<div class="col" data-status="${status}"><h3>${status} <span>${items.length}</span></h3>${body}</div>`;
+    return `<div class="col" data-status="${status}"><h3>${status}<span class="count">${items.length}</span></h3>${body}</div>`;
   }).join("");
   loadStats();
 }
@@ -144,12 +236,12 @@ $("emptyadd").onclick = () => $("addbtn").click();
 
 async function loadStats() {
   const s = await api("/api/stats");
-  const tile = (value, label) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`;
+  const stat = (value, label) => `<span class="stat"><b>${value}</b>${label}</span>`;
   // Per-status counts are shown in the board column headers, so they are not repeated here.
   $("stats").innerHTML =
-    tile(s.total, "Total applications") +
-    tile(s.response_rate + "%", "Response rate") +
-    tile(s.upcoming_deadlines, "Upcoming deadlines");
+    stat(s.total, s.total === 1 ? "application" : "applications") +
+    stat(s.response_rate + "%", "response rate") +
+    stat(s.upcoming_deadlines, s.upcoming_deadlines === 1 ? "deadline ahead" : "deadlines ahead");
 }
 
 let searchTimer;
@@ -184,6 +276,7 @@ $("addbtn").onclick = () => {
   $("jobdlg").showModal();
 };
 $("canceledit").onclick = () => $("jobdlg").close();
+$("closejob").onclick = () => $("jobdlg").close();
 // Closing the dialog any way (Save, Cancel, Esc) resets the form for the next use.
 $("jobdlg").addEventListener("close", stopEditing);
 
@@ -207,11 +300,11 @@ $("board").onclick = async (e) => {
   }
 };
 
-// ---------- AI helper (cover letter) ----------
-const AI_TITLES = { letter: "Cover letter", questions: "Interview questions" };
+// ---------- AI helper (cover letter, interview questions) ----------
+const AI_TITLES = { letter: "Cover letter", questions: "Interview preparation" };
 
 async function runAI(job, kind) {
-  $("aititle").textContent = `${AI_TITLES[kind]} - ${job.role} at ${job.company}`;
+  $("aititle").textContent = `${AI_TITLES[kind]}: ${job.role} at ${job.company}`;
   $("aitext").textContent = "Working on it...";
   $("ainote").textContent = "";
   $("aicopy").disabled = true;
@@ -229,6 +322,7 @@ async function runAI(job, kind) {
 }
 
 $("aiclose").onclick = () => $("aidlg").close();
+$("aiclose2").onclick = () => $("aidlg").close();
 $("aicopy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("aitext").textContent);
@@ -237,16 +331,6 @@ $("aicopy").onclick = async () => {
     $("ainote").textContent = "Could not copy automatically: select the text and copy it.";
   }
 };
-
-// ---------- tabs ----------
-function showTab(name) {
-  $("tracker").hidden = name !== "tracker";
-  $("discover").hidden = name !== "discover";
-  $("tab-tracker").classList.toggle("active", name === "tracker");
-  $("tab-discover").classList.toggle("active", name === "discover");
-}
-$("tab-tracker").onclick = () => showTab("tracker");
-$("tab-discover").onclick = () => showTab("discover");
 
 // ---------- preferences ----------
 const prefsForm = $("prefsform");
@@ -281,13 +365,6 @@ prefsForm.onsubmit = async (e) => {
 };
 
 // ---------- discover: find and review jobs ----------
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
 // Skipped jobs are remembered in this browser (per user) so they do not come back.
 const skipKey = () => "jobscout_skipped_" + $("whoami").textContent;
 
@@ -309,56 +386,95 @@ function rememberSkipped(url) {
   }
 }
 
+function resultRow(j) {
+  const row = el("article", "result");
+
+  const logo = el("span", "avatar lg", initial(j.company));
+  logo.style.setProperty("--h", hueFor(j.company));
+  logo.setAttribute("aria-hidden", "true");
+
+  const main = el("div", "result-main");
+  const heading = el("h4");
+  if (/^https?:\/\//i.test(j.url)) {
+    const link = el("a", "", j.title);
+    link.href = j.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    heading.append(link);
+  } else {
+    heading.textContent = j.title;
+  }
+  const meta = el("p", "meta");
+  meta.append(el("strong", "", j.company || "Unknown company"));
+  if (j.location) meta.append(el("span", "", j.location));
+  if (j.remote) meta.append(el("span", "tag remote", "Remote"));
+  meta.append(el("span", "tag", j.source));
+  main.append(heading, meta);
+  if (j.description) {
+    main.append(el("p", "snippet", j.description));
+  }
+  if (j.reason) main.append(el("p", "reason", j.reason));
+
+  const side = el("div", "result-side");
+  const tier = j.score >= 70 ? "high" : j.score >= 40 ? "mid" : "low";
+  const ring = el("div", `ring ${tier}`);
+  ring.style.setProperty("--p", j.score);
+  ring.title = `${j.score}% ${j.ai ? "AI match" : "match"}`;
+  ring.append(el("span", "", String(j.score)));
+  side.append(ring, el("small", "ring-label", j.ai ? "AI match" : "match"));
+
+  const save = el("button", "btn primary sm", "Save");
+  save.type = "button";
+  save.onclick = async () => {
+    save.disabled = true;
+    try {
+      await api("/api/discover/save", "POST", j);
+      $("discstatus").textContent = `Saved "${j.title}" to Applications (To apply).`;
+      row.remove();
+      loadBoard();
+    } catch (err) {
+      $("discstatus").textContent = err.message;
+      save.disabled = false;
+    }
+  };
+  const skip = el("button", "linkbtn", "Skip");
+  skip.type = "button";
+  skip.onclick = () => {
+    rememberSkipped(j.url);
+    row.remove();
+  };
+  side.append(save, skip);
+
+  row.append(logo, main, side);
+  return row;
+}
+
 function renderResults(list) {
   const box = $("results");
   box.innerHTML = "";
   const skipped = skippedUrls();
-  for (const j of list.filter((job) => !skipped.has(job.url))) {
-    const row = el("div", "result");
-    const info = el("div");
-    const tier = j.score >= 70 ? "high" : j.score >= 40 ? "mid" : "low";
-    info.append(
-      el("span", `score ${tier}`, `${j.score}% ${j.ai ? "AI match" : "match"}`),
-      el("h4", "", j.title),
-      el("p", "reason", j.reason || ""),
-      el("p", "", `${j.company} - ${j.location || "location n/a"}${j.remote ? " (remote)" : ""} - via ${j.source}`),
-      el("p", "", j.description.length > 220 ? j.description.slice(0, 220) + "..." : j.description),
-    );
-    const buttons = el("div", "btns");
-    if (/^https?:\/\//i.test(j.url)) {
-      const link = el("a", "btn", "View / Apply");
-      link.href = j.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      buttons.append(link);
-    }
-    const save = el("button", "small", "Save");
-    save.type = "button";
-    save.onclick = async () => {
-      save.disabled = true;
-      try {
-        await api("/api/discover/save", "POST", j);
-        $("discstatus").textContent = `Saved "${j.title}" to My applications (To apply).`;
-        row.remove();
-        loadBoard();
-      } catch (err) {
-        $("discstatus").textContent = err.message;
-        save.disabled = false;
-      }
-    };
-    const skip = el("button", "small ghost", "Skip");
-    skip.type = "button";
-    skip.onclick = () => {
-      rememberSkipped(j.url);
-      row.remove();
-    };
-    buttons.append(save, skip);
-    row.append(info, buttons);
-    box.append(row);
-  }
+  for (const j of list.filter((job) => !skipped.has(job.url))) box.append(resultRow(j));
   if (!box.children.length) {
-    box.append(el("p", "empty center",
-      "No new jobs to show. Try different roles, turn off Remote only, or check back later."));
+    const empty = el("div", "empty-state");
+    const img = el("img");
+    img.src = "/static/img/empty-search.svg";
+    img.alt = "";
+    img.width = 260;
+    img.height = 173;
+    empty.append(img, el("h3", "", "No new jobs to show"),
+      el("p", "", "Try different roles, turn off Remote only, or check back later."));
+    box.append(empty);
+  }
+}
+
+function showSkeletons() {
+  $("results").innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const row = el("div", "result skeleton");
+    row.setAttribute("aria-hidden", "true");
+    row.innerHTML = `<span class="avatar lg"></span><div><div class="bar" style="width:55%"></div>` +
+      `<div class="bar" style="width:35%;margin-top:12px"></div><div class="bar" style="width:90%;margin-top:16px"></div></div><div></div>`;
+    $("results").append(row);
   }
 }
 
@@ -366,17 +482,18 @@ $("findjobs").onclick = async () => {
   $("prefsmsg").textContent = "";
   $("prefserr").textContent = "";
   $("discstatus").textContent = "Searching job sources...";
-  $("results").innerHTML = "";
+  showSkeletons();
   try {
     await api("/api/preferences", "PUT", prefsBody());
     const r = await api("/api/discover");
     const sources = Object.entries(r.sources)
-      .map(([name, s]) => `${name}: ${s.status === "ok" ? s.count + " jobs" : s.status}`)
-      .join(" | ");
-    $("discstatus").textContent = `${r.jobs.length} jobs found. ${sources}`;
+      .map(([name, s]) => (s.status === "ok" ? `${name} (${s.count})` : `${name} (${s.status})`))
+      .join(", ");
+    $("discstatus").textContent = `${r.jobs.length} jobs found. Sources: ${sources}.`;
     renderResults(r.jobs);
   } catch (err) {
-    $("discstatus").textContent = "";
+    $("discstatus").textContent = "Fill in your search and click Find jobs.";
+    $("results").innerHTML = "";
     $("prefserr").textContent = err.message;
   }
 };
@@ -417,4 +534,5 @@ $("board").addEventListener("drop", async (e) => {
 (async () => {
   const me = await api("/api/me");
   if (me.username) showLoggedIn(me.username);
+  else route();
 })();

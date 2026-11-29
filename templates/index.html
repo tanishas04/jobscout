@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JobScout</title>
+  <title>JobScout: find, rank and track jobs</title>
+  <meta name="description" content="JobScout searches several job boards at once, ranks the results by how well they match your skills, and keeps every application on one board.">
+  <meta name="theme-color" content="#0d0c12">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script>
@@ -12,98 +14,182 @@
   </script>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="28" height="28">
-      <h1>JobScout</h1>
-    </div>
-    <div class="header-right">
-      <button id="themebtn" type="button" class="ghost small" aria-label="Switch between dark and light theme">Light mode</button>
-      <div id="userbox" hidden>
-        <span id="whoami"></span>
-        <button id="logout" type="button" class="ghost">Log out</button>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container bar">
+      <a class="brand" href="#/" id="brandlink">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="30" height="30">
+        <span>JobScout</span>
+      </a>
+
+      <nav class="nav-links" id="appnav" aria-label="Main" hidden>
+        <a class="nav-link active" id="tab-tracker" href="#/applications">Applications</a>
+        <a class="nav-link" id="tab-discover" href="#/discover">Discover</a>
+      </nav>
+      <nav class="nav-links" id="publicnav" aria-label="Main"></nav>
+
+      <div class="nav-right">
+        <button id="themebtn" type="button" class="linkbtn" aria-label="Switch between dark and light theme">Light mode</button>
+        <div id="userbox" class="userbox" hidden>
+          <span class="avatar sm" id="useravatar" aria-hidden="true"></span>
+          <span id="whoami"></span>
+          <button id="logout" type="button" class="btn ghost sm">Log out</button>
+        </div>
+        <div id="guestbox" class="guestbox">
+          <a class="btn ghost sm" href="#/login" id="loginlink">Log in</a>
+          <a class="btn primary sm" href="#/signup" id="signuplink">Get started</a>
+        </div>
       </div>
     </div>
   </header>
 
-  <main id="auth">
-    <form id="authform" class="card">
-      <h2 id="authtitle">Log in</h2>
-      <input id="username" placeholder="Username" autocomplete="username" required>
-      <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-      <button type="submit" id="authsubmit">Log in</button>
-      <p class="muted"><a href="#" id="toggleauth">No account? Register</a></p>
-      <p class="error" id="autherr"></p>
-    </form>
-  </main>
-
-  <main id="app" hidden>
-    <nav class="tabs">
-      <button type="button" id="tab-tracker" class="tab active">My applications</button>
-      <button type="button" id="tab-discover" class="tab">Discover jobs</button>
-    </nav>
-
-    <section id="discover" hidden>
-      <form id="prefsform" class="card wide">
-        <h2>What jobs do you want?</h2>
-        <input name="roles" placeholder="Roles, comma separated (e.g. junior developer, data analyst)" required>
-        <input name="location" placeholder="Location (e.g. Toronto)">
-        <label class="check"><input type="checkbox" name="remote_only"> Remote only</label>
-        <textarea name="profile" rows="3" placeholder="Your skills or a short resume summary (used for AI match scores)"></textarea>
-        <div class="actions">
-          <button type="submit">Save preferences</button>
-          <button type="button" id="findjobs" class="ghost">Find jobs</button>
+  <main id="main">
+    <!-- sign in / register -->
+    <section id="auth" class="auth" hidden>
+      <div class="container auth-grid">
+        <div class="auth-panel">
+          <div>
+            <h1 id="authtitle">Welcome back</h1>
+            <p class="sub" id="authsub">Log in to see your applications.</p>
+          </div>
+          <form id="authform">
+            <label class="field"><span>Username</span>
+              <input id="username" autocomplete="username" required>
+            </label>
+            <label class="field"><span>Password</span>
+              <input id="password" type="password" autocomplete="current-password" required>
+            </label>
+            <button type="submit" id="authsubmit" class="btn primary lg block">Log in</button>
+            <p class="error" id="autherr" role="alert"></p>
+          </form>
+          <p class="switch"><span id="authswitchtext">No account yet? </span><a href="#/signup" id="toggleauth">Create one</a></p>
         </div>
-        <p class="success" id="prefsmsg"></p>
-        <p class="error" id="prefserr"></p>
-      </form>
-      <p id="discstatus" class="muted center">Tell JobScout the roles you want above, then click Find jobs.</p>
-      <div id="results"></div>
+        <aside class="auth-side">
+          <img src="{{ url_for('static', filename='img/auth-illustration.svg') }}" alt="" width="340" height="283">
+          <h2>Your whole job search in one place</h2>
+          <ul class="checks">
+            <li>Search several job boards at once</li>
+            <li>See the best matches first</li>
+            <li>Track every application on a board</li>
+          </ul>
+        </aside>
+      </div>
     </section>
 
-    <section id="tracker">
-      <section id="stats" class="stats"></section>
-      <div class="toolbar">
-        <input id="search" class="search" type="search" placeholder="Search by company or role...">
-        <button type="button" id="addbtn">+ Add job</button>
-      </div>
-      <p id="boardmsg"></p>
-      <div id="boardempty" class="empty-state" hidden>
-        <h3 id="emptytitle"></h3>
-        <p id="emptytext"></p>
-        <div class="actions" id="emptyactions">
-          <button type="button" id="emptyadd">+ Add a job</button>
+    <!-- signed-in app -->
+    <div id="app" hidden>
+      <section id="tracker" class="container page">
+        <div class="page-head">
+          <div>
+            <h1>Applications</h1>
+            <div id="stats" class="statline"></div>
+          </div>
+          <button type="button" id="addbtn" class="btn primary">+ Add job</button>
         </div>
-      </div>
-      <section id="board" class="board"></section>
-    </section>
+        <div class="toolbar">
+          <input id="search" class="search" type="search" placeholder="Search by company or role" aria-label="Search applications">
+        </div>
+        <p id="boardmsg" role="status"></p>
+        <div id="boardempty" class="empty-state" hidden>
+          <img id="emptyimg" src="{{ url_for('static', filename='img/empty-board.svg') }}" alt="" width="260" height="173">
+          <h3 id="emptytitle"></h3>
+          <p id="emptytext"></p>
+          <div class="actions" id="emptyactions">
+            <button type="button" id="emptyadd" class="btn primary">+ Add a job</button>
+          </div>
+        </div>
+        <section id="board" class="board" aria-label="Application board"></section>
+      </section>
+
+      <section id="discover" class="container page" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Discover jobs</h1>
+            <p class="sub">Tell us what you are looking for and we search every source at once.</p>
+          </div>
+        </div>
+        <div class="discover-grid">
+          <form id="prefsform" class="filters">
+            <h2>Your search</h2>
+            <label class="field"><span>Roles</span>
+              <input name="roles" placeholder="junior developer, data analyst" required>
+              <small>Separate roles with commas. The first three are used.</small>
+            </label>
+            <label class="field"><span>Location</span>
+              <input name="location" placeholder="Toronto">
+            </label>
+            <label class="check"><input type="checkbox" name="remote_only"> Remote only</label>
+            <label class="field"><span>Your skills</span>
+              <textarea name="profile" rows="4" placeholder="Python, Flask, SQL, JavaScript"></textarea>
+              <small>Used to rank the results by how well they match you.</small>
+            </label>
+            <div class="stack">
+              <button type="button" id="findjobs" class="btn primary block">Find jobs</button>
+              <button type="submit" class="btn secondary block">Save preferences</button>
+            </div>
+            <p class="success" id="prefsmsg"></p>
+            <p class="error" id="prefserr" role="alert"></p>
+          </form>
+
+          <div class="results-col">
+            <p id="discstatus" class="status-line" role="status">Fill in your search and click Find jobs.</p>
+            <div id="results"></div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <dialog id="jobdlg">
+  <footer class="site-footer">
+    <div class="container bar">
+      <a class="brand" href="#/">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="24" height="24">
+        <span>JobScout</span>
+      </a>
+      <span>A course project for CPS845. Jobs come from public job APIs.</span>
+    </div>
+  </footer>
+
+  <dialog id="jobdlg" aria-labelledby="formtitle">
     <form id="jobform">
-      <h2 id="formtitle">Add a job</h2>
-      <input name="company" placeholder="Company *" required>
-      <input name="role" placeholder="Role *" required>
-      <input name="link" placeholder="Job link">
-      <label class="field">Deadline <input name="deadline" type="date"></label>
-      <label class="field">Status <select name="status" id="status"></select></label>
-      <textarea name="description" rows="3" placeholder="Job description"></textarea>
-      <textarea name="notes" rows="2" placeholder="Notes"></textarea>
-      <div class="actions">
-        <button type="submit" id="jobsubmit">Save job</button>
-        <button type="button" id="canceledit" class="ghost">Cancel</button>
+      <div class="dlg-head">
+        <h2 id="formtitle">Add a job</h2>
+        <button type="button" class="iconbtn" id="closejob" aria-label="Close">&times;</button>
       </div>
-      <p class="error" id="joberr"></p>
+      <div class="dlg-body">
+        <div class="row2">
+          <label class="field"><span>Company *</span><input name="company" required></label>
+          <label class="field"><span>Role *</span><input name="role" required></label>
+        </div>
+        <label class="field"><span>Job link</span><input name="link" placeholder="https://"></label>
+        <div class="row2">
+          <label class="field"><span>Deadline</span><input name="deadline" type="date"></label>
+          <label class="field"><span>Status</span><select name="status" id="status"></select></label>
+        </div>
+        <label class="field"><span>Description</span><textarea name="description" rows="3"></textarea></label>
+        <label class="field"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+        <p class="error" id="joberr" role="alert"></p>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" id="canceledit" class="btn ghost">Cancel</button>
+        <button type="submit" id="jobsubmit" class="btn primary">Save job</button>
+      </div>
     </form>
   </dialog>
 
-  <dialog id="aidlg">
-    <h3 id="aititle">AI helper</h3>
-    <pre id="aitext"></pre>
-    <p class="muted" id="ainote"></p>
-    <div class="actions">
-      <button type="button" id="aicopy">Copy</button>
-      <button type="button" id="aiclose" class="ghost">Close</button>
+  <dialog id="aidlg" aria-labelledby="aititle">
+    <div class="dlg-head">
+      <h2 id="aititle">AI helper</h2>
+      <button type="button" class="iconbtn" id="aiclose2" aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body">
+      <pre id="aitext"></pre>
+      <p class="muted small" id="ainote"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="aiclose" class="btn ghost">Close</button>
+      <button type="button" id="aicopy" class="btn primary">Copy</button>
     </div>
   </dialog>
 
