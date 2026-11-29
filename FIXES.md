@@ -14,6 +14,7 @@ An honest record of what did not work the first time, and how each problem was f
 | 7 | JSC-18 | Adding the skills `profile` column would break databases created earlier | Reasoning about existing `jobscout.db` files | Added a small migration, with a test that upgrades an old database file |
 | 8 | JSC-20 | A mistyped file path created a stray folder with a leading space | Output listing after the write | Deleted only that folder; real project untouched |
 | 9 | General | `git push` reported exit code 255 even though it worked | Compared local and remote commit hashes | No code change; verified every push this way afterwards |
+| 10 | Sign-up | After sign-up the automatic login failed with a server error: the blank `SECRET_KEY=` line copied from `.env.example` made the session secret empty. Tests missed it because no `.env` existed until the user created one | The user reported that sign-up was not working; reproduced with a live login request (HTTP 500) and two failing tests | `load_secret_key()` treats a blank value as not set and uses the default; 5 tests added |
 
 ## Notes on code quality
 **Good**

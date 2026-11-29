@@ -17,8 +17,13 @@ load_dotenv()  # reads secrets such as ADZUNA_APP_KEY from a local .env file (gi
 
 STATUSES = ["To apply", "Applied", "Interview", "Offer", "Rejected"]
 
+def load_secret_key():
+    """Secret that signs login sessions. A blank SECRET_KEY line in .env counts as not set."""
+    return os.environ.get("SECRET_KEY", "").strip() or "dev-only-change-me"
+
+
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+app.secret_key = load_secret_key()
 app.teardown_appcontext(db.close_db)
 db.init_db()
 
