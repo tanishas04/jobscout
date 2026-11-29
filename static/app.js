@@ -174,11 +174,21 @@ $("tab-discover").onclick = () => showTab("discover");
 // ---------- preferences ----------
 const prefsForm = $("prefsform");
 
+function prefsBody() {
+  return {
+    roles: prefsForm.elements.roles.value,
+    location: prefsForm.elements.location.value,
+    remote_only: prefsForm.elements.remote_only.checked,
+    profile: prefsForm.elements.profile.value,
+  };
+}
+
 async function loadPrefs() {
   const p = await api("/api/preferences");
   prefsForm.elements.roles.value = p.roles;
   prefsForm.elements.location.value = p.location;
   prefsForm.elements.remote_only.checked = p.remote_only;
+  prefsForm.elements.profile.value = p.profile;
 }
 
 prefsForm.onsubmit = async (e) => {
@@ -186,11 +196,7 @@ prefsForm.onsubmit = async (e) => {
   $("prefsmsg").textContent = "";
   $("prefserr").textContent = "";
   try {
-    await api("/api/preferences", "PUT", {
-      roles: prefsForm.elements.roles.value,
-      location: prefsForm.elements.location.value,
-      remote_only: prefsForm.elements.remote_only.checked,
-    });
+    await api("/api/preferences", "PUT", prefsBody());
     $("prefsmsg").textContent = "Preferences saved";
   } catch (err) {
     $("prefserr").textContent = err.message;
@@ -278,11 +284,7 @@ $("findjobs").onclick = async () => {
   $("discstatus").textContent = "Searching job sources...";
   $("results").innerHTML = "";
   try {
-    await api("/api/preferences", "PUT", {
-      roles: prefsForm.elements.roles.value,
-      location: prefsForm.elements.location.value,
-      remote_only: prefsForm.elements.remote_only.checked,
-    });
+    await api("/api/preferences", "PUT", prefsBody());
     const r = await api("/api/discover");
     const sources = Object.entries(r.sources)
       .map(([name, s]) => `${name}: ${s.status === "ok" ? s.count + " jobs" : s.status}`)
