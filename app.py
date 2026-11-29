@@ -1,12 +1,14 @@
 """JobScout - Flask application entry point."""
+import os
 import sqlite3
 
-from flask import Flask, jsonify, render_template, request
-from werkzeug.security import generate_password_hash
+from flask import Flask, jsonify, render_template, request, session
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 app.teardown_appcontext(db.close_db)
 db.init_db()
 
@@ -33,6 +35,31 @@ def register():
     except sqlite3.IntegrityError:
         return jsonify(error="Username already taken"), 409
     return jsonify(id=cur.lastrowid, username=username), 201
+
+
+@app.post("/api/login")
+def login():
+    data = request.get_json(silent=True) or {}
+    username = str(data.get("username") or "").strip()
+    password = str(data.get("password") or "")
+    row = db.get_db().execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+    if row is None or not check_password_hash(row["password_hash"], password):
+        return jsonify(error="Invalid username or password"), 401
+    session.clear()
+    session["user_id"] = row["id"]
+    session["username"] = row["username"]
+    return jsonify(id=row["id"], username=row["username"])
+
+
+@app.post("/api/logout")
+def logout():
+    session.clear()
+    return jsonify(ok=True)
+
+
+@app.get("/api/me")
+def me():
+    return jsonify(username=session.get("username"))
 
 
 if __name__ == "__main__":
