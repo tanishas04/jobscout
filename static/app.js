@@ -108,9 +108,9 @@ async function loadBoard() {
 async function loadStats() {
   const s = await api("/api/stats");
   const tile = (value, label) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`;
+  // Per-status counts are shown in the board column headers, so they are not repeated here.
   $("stats").innerHTML =
     tile(s.total, "Total applications") +
-    STATUSES.map((k) => tile(s.counts[k], k)).join("") +
     tile(s.response_rate + "%", "Response rate") +
     tile(s.upcoming_deadlines, "Upcoming deadlines");
 }
