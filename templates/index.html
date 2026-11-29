@@ -9,9 +9,27 @@
 <body>
   <header>
     <h1>JobScout</h1>
+    <div id="userbox" hidden>
+      <span id="whoami"></span>
+      <button id="logout" type="button" class="ghost">Log out</button>
+    </div>
   </header>
-  <main>
+
+  <main id="auth">
+    <form id="authform" class="card">
+      <h2 id="authtitle">Log in</h2>
+      <input id="username" placeholder="Username" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" id="authsubmit">Log in</button>
+      <p class="muted"><a href="#" id="toggleauth">No account? Register</a></p>
+      <p class="error" id="autherr"></p>
+    </form>
+  </main>
+
+  <main id="app" hidden>
     <p>Find jobs, rank them with AI, and track every application.</p>
   </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
