@@ -1,0 +1,97 @@
+# JobScout Product Backlog
+
+JobScout finds jobs from several public sources, ranks them by AI match score, and tracks each application from "To apply" to offer.
+
+Ticket IDs use the prefix JSC. Each part (for example 1.3) is one commit.
+
+## Accounts
+
+JSC-1 Register and log in
+- 1.1 Project skeleton
+- 1.2 Users table
+- 1.3 Register endpoint
+- 1.4 Login and logout endpoints
+- 1.5 Login and register page
+
+JSC-2 Hash passwords
+- 2.1 Hash on register, check on login
+
+JSC-3 Users see only their own data
+- 3.1 Login-required guard
+- 3.2 Ownership checks and tests
+
+## Tracker
+
+JSC-4 Add an application
+- 4.1 Jobs table
+- 4.2 Create endpoint
+- 4.3 Add-job form
+
+JSC-5 Edit and delete
+- 5.1 Update and delete endpoints
+- 5.2 Edit and delete buttons
+
+JSC-6 Board columns
+- 6.1 Board with five statuses
+
+JSC-7 Drag and drop
+- 7.1 Drag cards between columns
+- 7.2 Save the new status
+
+JSC-8 Search
+- 8.1 Search endpoint and box
+
+JSC-9 Dashboard
+- 9.1 Stats endpoint
+- 9.2 Stats cards
+
+## Discovery
+
+JSC-10 Preferences
+- 10.1 Table and endpoints
+- 10.2 Preferences form
+
+JSC-11 Fetch jobs from APIs
+- 11.1 Remotive
+- 11.2 Arbeitnow
+- 11.3 Adzuna
+- 11.4 Run all in parallel
+
+JSC-12 Normalize and remove duplicates
+
+JSC-13 Review list
+- 13.1 Results page with View / Apply link
+
+JSC-14 Save to the tracker as "To apply"
+- 14.1 Save endpoint and button
+
+JSC-15 Skip a job
+
+JSC-16 Hide already-saved jobs
+
+JSC-17 Sample jobs if all sources fail
+
+## AI
+
+JSC-18 Skills profile field
+
+JSC-19 Match score
+- 19.1 Keyword score (offline)
+- 19.2 Claude scoring
+- 19.3 Show scores and sort
+
+JSC-20 Cover letter generator
+
+JSC-21 Interview question generator
+
+## Course and quality
+
+JSC-22 Tests (added alongside each part, not a separate ticket)
+
+JSC-23 README with screenshots
+
+JSC-24 PROMPTS.md and FIXES.md (updated as we go)
+
+JSC-25 Report
+
+JSC-26 Presentation
