@@ -81,6 +81,10 @@ select {
   color: #1e7a3c;
 }
 
+.search {
+  margin-bottom: 12px;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

@@ -95,9 +95,14 @@ def create_job():
 @app.get("/api/jobs")
 @login_required
 def list_jobs():
-    rows = db.get_db().execute(
-        "SELECT * FROM jobs WHERE user_id = ? ORDER BY id DESC", (current_user_id(),)
-    ).fetchall()
+    query = (request.args.get("q") or "").strip()
+    sql = "SELECT * FROM jobs WHERE user_id = ?"
+    params = [current_user_id()]
+    if query:
+        like = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        sql += " AND (company LIKE ? ESCAPE '\\' OR role LIKE ? ESCAPE '\\')"
+        params += [like, like]
+    rows = db.get_db().execute(sql + " ORDER BY id DESC", params).fetchall()
     return jsonify([dict(r) for r in rows])
 
 

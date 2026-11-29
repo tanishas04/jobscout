@@ -87,7 +87,7 @@ let jobs = [];
 let editingId = null;
 
 async function loadBoard() {
-  jobs = await api("/api/jobs");
+  jobs = await api("/api/jobs?q=" + encodeURIComponent($("search").value.trim()));
   $("board").innerHTML = STATUSES.map((status) => {
     const items = jobs.filter((j) => j.status === status);
     const cards = items.map((j) =>
@@ -100,6 +100,12 @@ async function loadBoard() {
     return `<div class="col" data-status="${status}"><h3>${status} <span>${items.length}</span></h3>${cards}</div>`;
   }).join("");
 }
+
+let searchTimer;
+$("search").oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadBoard, 250);
+};
 
 // ---------- edit and delete ----------
 function startEditing(job) {
