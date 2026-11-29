@@ -51,10 +51,18 @@
     </section>
 
     <section id="tracker">
-    <section id="stats" class="stats"></section>
-    <input id="search" class="search" type="search" placeholder="Search by company or role...">
-    <section id="board" class="board"></section>
-    <form id="jobform" class="card wide">
+      <section id="stats" class="stats"></section>
+      <div class="toolbar">
+        <input id="search" class="search" type="search" placeholder="Search by company or role...">
+        <button type="button" id="addbtn">+ Add job</button>
+      </div>
+      <p id="boardmsg"></p>
+      <section id="board" class="board"></section>
+    </section>
+  </main>
+
+  <dialog id="jobdlg">
+    <form id="jobform">
       <h2 id="formtitle">Add a job</h2>
       <input name="company" placeholder="Company *" required>
       <input name="role" placeholder="Role *" required>
@@ -63,13 +71,13 @@
       <label class="field">Status <select name="status" id="status"></select></label>
       <textarea name="description" rows="3" placeholder="Job description"></textarea>
       <textarea name="notes" rows="2" placeholder="Notes"></textarea>
-      <button type="submit" id="jobsubmit">Save job</button>
-      <button type="button" id="canceledit" class="ghost" hidden>Cancel edit</button>
-      <p class="success" id="jobmsg"></p>
+      <div class="actions">
+        <button type="submit" id="jobsubmit">Save job</button>
+        <button type="button" id="canceledit" class="ghost">Cancel</button>
+      </div>
       <p class="error" id="joberr"></p>
     </form>
-    </section>
-  </main>
+  </dialog>
 
   <dialog id="aidlg">
     <h3 id="aititle">AI helper</h3>

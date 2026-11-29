@@ -60,17 +60,26 @@ $("logout").onclick = async () => {
 const STATUSES = ["To apply", "Applied", "Interview", "Offer", "Rejected"];
 $("status").innerHTML = STATUSES.map((s) => `<option>${s}</option>`).join("");
 
+let boardMsgTimer;
+function showBoardMessage(text, isError = false) {
+  const box = $("boardmsg");
+  box.textContent = text;
+  box.className = isError ? "error" : "success";
+  clearTimeout(boardMsgTimer);
+  boardMsgTimer = setTimeout(() => (box.textContent = ""), 5000);
+}
+
 $("jobform").onsubmit = async (e) => {
   e.preventDefault();
-  $("jobmsg").textContent = "";
   $("joberr").textContent = "";
   try {
+    const verb = editingId ? "Updated" : "Saved";
     const data = Object.fromEntries(new FormData(e.target));
     const job = editingId
       ? await api("/api/jobs/" + editingId, "PUT", data)
       : await api("/api/jobs", "POST", data);
-    $("jobmsg").textContent = `${editingId ? "Updated" : "Saved"}: ${job.role} at ${job.company} (${job.status})`;
-    stopEditing();
+    $("jobdlg").close();
+    showBoardMessage(`${verb}: ${job.role} at ${job.company} (${job.status})`);
     loadBoard();
   } catch (err) {
     $("joberr").textContent = err.message;
@@ -130,9 +139,8 @@ function startEditing(job) {
   }
   $("formtitle").textContent = "Edit job";
   $("jobsubmit").textContent = "Update job";
-  $("canceledit").hidden = false;
-  $("jobmsg").textContent = "";
-  form.scrollIntoView({ behavior: "smooth" });
+  $("joberr").textContent = "";
+  $("jobdlg").showModal();
 }
 
 function stopEditing() {
@@ -140,10 +148,16 @@ function stopEditing() {
   $("jobform").reset();
   $("formtitle").textContent = "Add a job";
   $("jobsubmit").textContent = "Save job";
-  $("canceledit").hidden = true;
+  $("joberr").textContent = "";
 }
 
-$("canceledit").onclick = stopEditing;
+$("addbtn").onclick = () => {
+  stopEditing();
+  $("jobdlg").showModal();
+};
+$("canceledit").onclick = () => $("jobdlg").close();
+// Closing the dialog any way (Save, Cancel, Esc) resets the form for the next use.
+$("jobdlg").addEventListener("close", stopEditing);
 
 $("board").onclick = async (e) => {
   const btn = e.target.closest("button[data-act]");
@@ -160,7 +174,7 @@ $("board").onclick = async (e) => {
       if (editingId === job.id) stopEditing();
       loadBoard();
     } catch (err) {
-      $("joberr").textContent = err.message;
+      showBoardMessage(err.message, true);
     }
   }
 };
@@ -363,7 +377,7 @@ $("board").addEventListener("drop", async (e) => {
   try {
     await api("/api/jobs/" + job.id, "PUT", { status: col.dataset.status });
   } catch (err) {
-    $("joberr").textContent = err.message;
+    showBoardMessage(err.message, true);
   }
   loadBoard();
 });

@@ -219,8 +219,26 @@ a.btn {
   color: #6b7488;
 }
 
-.search {
+.toolbar {
+  display: flex;
+  gap: 12px;
   margin-bottom: 12px;
+}
+
+.toolbar .search {
+  flex: 1;
+}
+
+#boardmsg {
+  margin: 0 0 12px;
+  min-height: 1.2em;
+  font-size: 14px;
+}
+
+dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .board {
