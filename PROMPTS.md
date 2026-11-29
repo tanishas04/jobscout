@@ -69,3 +69,9 @@ After seeing the finished app, the user asked for a new design:
 - Decided: *"i dont want to spend anything"*, so no Anthropic key. The Claude features run in their fallback mode (offline scoring and templates).
 - Added a free Adzuna key to the git-ignored `.env`. The AI checked it with a test call that printed only a job count and job titles, never the key.
 - Reported: *"the sign up is not working"*. The AI reproduced it, found the cause (a blank `SECRET_KEY=` line in `.env`) and fixed it. See FIXES.md, row 10.
+
+## 10. Making it look like a real website (JSC-39 to 44)
+- *"Make sure the website doesn't look like AI. Can you make it like a real website? And also add pictures whenever needed."*
+- The AI treated this as a redesign, not a recolor. It added a public landing page, a top navigation bar, page headings, real URLs, a split sign-in page, company initial avatars, job-board style results with score rings, and a quieter set of buttons.
+- For pictures it used real screenshots of the app (fictional companies on the board) in browser frames, plus original SVG illustrations it drew itself, so nothing was downloaded and there are no licensing questions.
+- It tested the whole user journey in a real browser (41 checks) before every commit.
