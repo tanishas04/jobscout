@@ -7,6 +7,7 @@ import html
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 import urllib.parse
 import urllib.request
 
@@ -114,3 +115,66 @@ def fetch_adzuna(query, location=""):
             "remote" in f"{title} {place}".lower(),
         ))
     return jobs
+
+
+def adzuna_configured():
+    return bool(os.environ.get("ADZUNA_APP_ID", "").strip() and os.environ.get("ADZUNA_APP_KEY", "").strip())
+
+
+# (name, fetch function taking (query, location), is it enabled right now?)
+SOURCES = [
+    ("Remotive", lambda query, location: fetch_remotive(query), lambda: True),
+    ("Arbeitnow", lambda query, location: fetch_arbeitnow(query), lambda: True),
+    ("Adzuna", fetch_adzuna, adzuna_configured),
+]
+
+
+def _safe_error(exc):
+    """Short error text that can never leak an API key."""
+    text = f"{type(exc).__name__}: {exc}"
+    for secret in (os.environ.get("ADZUNA_APP_KEY"), os.environ.get("ADZUNA_APP_ID")):
+        if secret:
+            text = text.replace(secret, "***")
+    return text[:120]
+
+
+def fetch_all(queries, location=""):
+    """Run every enabled source for every query at the same time.
+
+    Returns (jobs, sources). A source that fails is reported in `sources` and
+    never stops the others. Jobs are not de-duplicated here (that is a later step).
+    """
+    sources = {}
+    tasks = []
+    for name, fn, enabled in SOURCES:
+        if enabled():
+            tasks.extend((name, fn, q) for q in queries)
+        else:
+            sources[name] = {"status": "skipped", "detail": "not configured (no API key)", "count": 0}
+
+    def run(task):
+        name, fn, query = task
+        try:
+            return name, fn(query, location), None
+        except Exception as exc:  # a broken source must never break the page
+            return name, [], _safe_error(exc)
+
+    jobs = []
+    if tasks:
+        with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+            results = list(pool.map(run, tasks))
+        for name, found, error in results:
+            info = sources.setdefault(name, {"status": "ok", "detail": "", "count": 0, "_errors": 0, "_runs": 0})
+            info["_runs"] += 1
+            info["count"] += len(found)
+            if error:
+                info["_errors"] += 1
+                info["detail"] = error
+            jobs.extend(found)
+        for info in sources.values():
+            if "_runs" in info:
+                if info.pop("_errors") == info.pop("_runs"):
+                    info["status"] = "error"
+                elif info["detail"]:
+                    info["status"] = "partial"
+    return jobs, sources

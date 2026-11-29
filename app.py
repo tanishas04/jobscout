@@ -8,6 +8,7 @@ from flask import Flask, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
+import discover
 from auth import current_user_id, login_required
 
 load_dotenv()  # reads secrets such as ADZUNA_APP_KEY from a local .env file (git-ignored)
@@ -163,6 +164,19 @@ def save_preferences():
     )
     conn.commit()
     return jsonify(read_preferences(current_user_id()))
+
+
+@app.get("/api/discover")
+@login_required
+def discover_jobs():
+    prefs = read_preferences(current_user_id())
+    roles = [r.strip() for r in prefs["roles"].split(",") if r.strip()][:3]
+    if not roles:
+        return jsonify(error="Save the roles you want first"), 400
+    jobs, sources = discover.fetch_all(roles, prefs["location"])
+    if prefs["remote_only"]:
+        jobs = [j for j in jobs if j["remote"]]
+    return jsonify(jobs=jobs, sources=sources)
 
 
 EDITABLE_FIELDS = ("company", "role", "link", "status", "deadline", "notes", "description")
