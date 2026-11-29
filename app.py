@@ -6,6 +6,9 @@ from flask import Flask, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
+from auth import current_user_id, login_required
+
+STATUSES = ["To apply", "Applied", "Interview", "Offer", "Rejected"]
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
@@ -60,6 +63,33 @@ def logout():
 @app.get("/api/me")
 def me():
     return jsonify(username=session.get("username"))
+
+
+@app.post("/api/jobs")
+@login_required
+def create_job():
+    data = request.get_json(silent=True) or {}
+
+    def text(key):
+        return str(data.get(key) or "").strip()
+
+    company, role = text("company"), text("role")
+    status = text("status") or STATUSES[0]
+    if not company or not role:
+        return jsonify(error="Company and role are required"), 400
+    if status not in STATUSES:
+        return jsonify(error="Invalid status"), 400
+
+    conn = db.get_db()
+    cur = conn.execute(
+        "INSERT INTO jobs (user_id, company, role, link, status, deadline, notes, description) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (current_user_id(), company, role, text("link"), status,
+         text("deadline"), text("notes"), text("description")),
+    )
+    conn.commit()
+    row = conn.execute("SELECT * FROM jobs WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return jsonify(dict(row)), 201
 
 
 if __name__ == "__main__":
