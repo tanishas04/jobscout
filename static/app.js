@@ -96,6 +96,7 @@ async function loadBoard() {
       (j.deadline ? `<span class="badge">Due ${esc(j.deadline)}</span>` : "") +
       `<div class="actions">` +
       `<button type="button" class="small" data-act="letter" data-id="${j.id}">Cover letter</button>` +
+      `<button type="button" class="small" data-act="questions" data-id="${j.id}">Interview Qs</button>` +
       `<button type="button" class="small ghost" data-act="edit" data-id="${j.id}">Edit</button>` +
       `<button type="button" class="small danger" data-act="delete" data-id="${j.id}">Delete</button>` +
       `</div></div>`).join("");
@@ -151,8 +152,8 @@ $("board").onclick = async (e) => {
   if (!job) return;
   if (btn.dataset.act === "edit") {
     startEditing(job);
-  } else if (btn.dataset.act === "letter") {
-    runAI(job, "letter");
+  } else if (btn.dataset.act === "letter" || btn.dataset.act === "questions") {
+    runAI(job, btn.dataset.act);
   } else if (confirm(`Delete "${job.role}" at ${job.company}?`)) {
     try {
       await api("/api/jobs/" + job.id, "DELETE");
@@ -165,7 +166,7 @@ $("board").onclick = async (e) => {
 };
 
 // ---------- AI helper (cover letter) ----------
-const AI_TITLES = { letter: "Cover letter" };
+const AI_TITLES = { letter: "Cover letter", questions: "Interview questions" };
 
 async function runAI(job, kind) {
   $("aititle").textContent = `${AI_TITLES[kind]} - ${job.role} at ${job.company}`;
@@ -177,8 +178,8 @@ async function runAI(job, kind) {
     const r = await api(`/api/jobs/${job.id}/ai`, "POST", { kind });
     $("aitext").textContent = r.text;
     $("ainote").textContent = r.ai
-      ? "Written by Claude from your skills profile and the job description. Review before sending."
-      : "Template (no Claude API key set). Add a key in .env for a tailored version.";
+      ? "Written by Claude from your skills profile and the job description. Review before using."
+      : "Generic template (no Claude API key set). Add a key in .env for a tailored version.";
     $("aicopy").disabled = false;
   } catch (err) {
     $("aitext").textContent = err.message;

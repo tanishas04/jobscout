@@ -216,7 +216,7 @@ def save_discovered_job():
     return jsonify(dict(row)), 201
 
 
-AI_WRITERS = {"letter": writer.cover_letter}
+AI_WRITERS = {"letter": writer.cover_letter, "questions": writer.interview_questions}
 
 
 @app.post("/api/jobs/<int:job_id>/ai")
