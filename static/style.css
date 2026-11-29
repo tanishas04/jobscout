@@ -70,6 +70,27 @@ header {
   gap: 12px;
 }
 
+@media (max-width: 560px) {
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+
+  .header-right {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  #userbox {
+    margin-left: auto;
+  }
+
+  button {
+    white-space: nowrap;
+  }
+}
+
 .brand {
   display: flex;
   align-items: center;

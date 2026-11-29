@@ -19,6 +19,7 @@ An honest record of what did not work the first time, and how each problem was f
 | 12 | JSC-35 | The first empty state hid the five columns when there were no jobs, which changed the layout | The user asked "why did the layout change" and wanted the columns always visible | Columns now stay visible below the message (JSC-35.3) |
 | 13 | JSC-35 | The empty state had a "Find jobs for me" button that only switched to the Discover tab, duplicating the tab | The user asked if it was the same as Discover jobs | Removed the button (JSC-35.4) |
 | 14 | JSC-37 | Adzuna job descriptions showed literal `\n` text (backslash and n instead of line breaks), making the cards hard to read | Found while taking screenshots of the real app for the report | `strip_html` treats those sequences as spaces; 6 tests added |
+| 15 | JSC-38 | On a phone-width screen the header was crowded: the logo text ran into the Light mode button and "Log out" wrapped onto two lines | Found while taking a phone-width screenshot for the report | The header now wraps onto two rows on narrow screens, and buttons never break their text |
 
 ## Notes on code quality
 **Good**
