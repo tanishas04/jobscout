@@ -35,6 +35,16 @@ header {
   border-bottom: 1px solid var(--border);
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand img {
+  display: block;
+}
+
 h1 {
   margin: 0;
   font-size: 20px;
