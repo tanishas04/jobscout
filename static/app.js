@@ -95,6 +95,7 @@ async function loadBoard() {
       `<div class="job" draggable="true" data-id="${j.id}"><h4>${esc(j.role)}</h4><p>${esc(j.company)}</p>` +
       (j.deadline ? `<span class="badge">Due ${esc(j.deadline)}</span>` : "") +
       `<div class="actions">` +
+      `<button type="button" class="small" data-act="letter" data-id="${j.id}">Cover letter</button>` +
       `<button type="button" class="small ghost" data-act="edit" data-id="${j.id}">Edit</button>` +
       `<button type="button" class="small danger" data-act="delete" data-id="${j.id}">Delete</button>` +
       `</div></div>`).join("");
@@ -150,6 +151,8 @@ $("board").onclick = async (e) => {
   if (!job) return;
   if (btn.dataset.act === "edit") {
     startEditing(job);
+  } else if (btn.dataset.act === "letter") {
+    runAI(job, "letter");
   } else if (confirm(`Delete "${job.role}" at ${job.company}?`)) {
     try {
       await api("/api/jobs/" + job.id, "DELETE");
@@ -158,6 +161,37 @@ $("board").onclick = async (e) => {
     } catch (err) {
       $("joberr").textContent = err.message;
     }
+  }
+};
+
+// ---------- AI helper (cover letter) ----------
+const AI_TITLES = { letter: "Cover letter" };
+
+async function runAI(job, kind) {
+  $("aititle").textContent = `${AI_TITLES[kind]} - ${job.role} at ${job.company}`;
+  $("aitext").textContent = "Working on it...";
+  $("ainote").textContent = "";
+  $("aicopy").disabled = true;
+  $("aidlg").showModal();
+  try {
+    const r = await api(`/api/jobs/${job.id}/ai`, "POST", { kind });
+    $("aitext").textContent = r.text;
+    $("ainote").textContent = r.ai
+      ? "Written by Claude from your skills profile and the job description. Review before sending."
+      : "Template (no Claude API key set). Add a key in .env for a tailored version.";
+    $("aicopy").disabled = false;
+  } catch (err) {
+    $("aitext").textContent = err.message;
+  }
+}
+
+$("aiclose").onclick = () => $("aidlg").close();
+$("aicopy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("aitext").textContent);
+    $("ainote").textContent = "Copied to clipboard.";
+  } catch {
+    $("ainote").textContent = "Could not copy automatically: select the text and copy it.";
   }
 };
 

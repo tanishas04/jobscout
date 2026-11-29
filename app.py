@@ -10,6 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import db
 import discover
 import scoring
+import writer
 from auth import current_user_id, login_required
 
 load_dotenv()  # reads secrets such as ADZUNA_APP_KEY from a local .env file (git-ignored)
@@ -213,6 +214,23 @@ def save_discovered_job():
     conn.commit()
     row = conn.execute("SELECT * FROM jobs WHERE id = ?", (cur.lastrowid,)).fetchone()
     return jsonify(dict(row)), 201
+
+
+AI_WRITERS = {"letter": writer.cover_letter}
+
+
+@app.post("/api/jobs/<int:job_id>/ai")
+@login_required
+def job_ai_helper(job_id):
+    kind = str((request.get_json(silent=True) or {}).get("kind") or "")
+    if kind not in AI_WRITERS:
+        return jsonify(error="Unknown kind of help"), 400
+    row = db.get_db().execute(
+        "SELECT * FROM jobs WHERE id = ? AND user_id = ?", (job_id, current_user_id())).fetchone()
+    if row is None:
+        return jsonify(error="Job not found"), 404
+    text, used_ai = AI_WRITERS[kind](dict(row), read_preferences(current_user_id())["profile"])
+    return jsonify(text=text, ai=used_ai)
 
 
 EDITABLE_FIELDS = ("company", "role", "link", "status", "deadline", "notes", "description")

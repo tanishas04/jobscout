@@ -71,6 +71,16 @@
     </section>
   </main>
 
+  <dialog id="aidlg">
+    <h3 id="aititle">AI helper</h3>
+    <pre id="aitext"></pre>
+    <p class="muted" id="ainote"></p>
+    <div class="actions">
+      <button type="button" id="aicopy">Copy</button>
+      <button type="button" id="aiclose" class="ghost">Close</button>
+    </div>
+  </dialog>
+
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
