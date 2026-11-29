@@ -18,6 +18,7 @@ function showLoggedIn(username) {
   $("userbox").hidden = false;
   $("whoami").textContent = username;
   loadBoard();
+  loadPrefs();
 }
 
 function showLoggedOut() {
@@ -157,6 +158,42 @@ $("board").onclick = async (e) => {
     } catch (err) {
       $("joberr").textContent = err.message;
     }
+  }
+};
+
+// ---------- tabs ----------
+function showTab(name) {
+  $("tracker").hidden = name !== "tracker";
+  $("discover").hidden = name !== "discover";
+  $("tab-tracker").classList.toggle("active", name === "tracker");
+  $("tab-discover").classList.toggle("active", name === "discover");
+}
+$("tab-tracker").onclick = () => showTab("tracker");
+$("tab-discover").onclick = () => showTab("discover");
+
+// ---------- preferences ----------
+const prefsForm = $("prefsform");
+
+async function loadPrefs() {
+  const p = await api("/api/preferences");
+  prefsForm.elements.roles.value = p.roles;
+  prefsForm.elements.location.value = p.location;
+  prefsForm.elements.remote_only.checked = p.remote_only;
+}
+
+prefsForm.onsubmit = async (e) => {
+  e.preventDefault();
+  $("prefsmsg").textContent = "";
+  $("prefserr").textContent = "";
+  try {
+    await api("/api/preferences", "PUT", {
+      roles: prefsForm.elements.roles.value,
+      location: prefsForm.elements.location.value,
+      remote_only: prefsForm.elements.remote_only.checked,
+    });
+    $("prefsmsg").textContent = "Preferences saved";
+  } catch (err) {
+    $("prefserr").textContent = err.message;
   }
 };
 

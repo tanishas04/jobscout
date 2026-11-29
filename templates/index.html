@@ -27,6 +27,24 @@
   </main>
 
   <main id="app" hidden>
+    <nav class="tabs">
+      <button type="button" id="tab-tracker" class="tab active">My applications</button>
+      <button type="button" id="tab-discover" class="tab">Discover jobs</button>
+    </nav>
+
+    <section id="discover" hidden>
+      <form id="prefsform" class="card wide">
+        <h2>What jobs do you want?</h2>
+        <input name="roles" placeholder="Roles, comma separated (e.g. junior developer, data analyst)" required>
+        <input name="location" placeholder="Location (e.g. Toronto)">
+        <label class="check"><input type="checkbox" name="remote_only"> Remote only</label>
+        <button type="submit">Save preferences</button>
+        <p class="success" id="prefsmsg"></p>
+        <p class="error" id="prefserr"></p>
+      </form>
+    </section>
+
+    <section id="tracker">
     <section id="stats" class="stats"></section>
     <input id="search" class="search" type="search" placeholder="Search by company or role...">
     <section id="board" class="board"></section>
@@ -44,6 +62,7 @@
       <p class="success" id="jobmsg"></p>
       <p class="error" id="joberr"></p>
     </form>
+    </section>
   </main>
 
   <script src="{{ url_for('static', filename='app.js') }}"></script>
