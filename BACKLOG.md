@@ -157,6 +157,10 @@ JSC-43 Public landing page
 - 43.2 How it works, feature sections, FAQ, call to action and footer
 - 43.3 Search-engine and sharing meta tags
 
+JSC-44 Docs and checks for the redesign
+- 44.1 Update the README, test checklist, prompts log and fixes log
+- 44.2 Check the whole user journey in a real browser (sign up, add, edit, drag, search, discover, save, letter, theme, phone width)
+
 JSC-45 Square corners everywhere
 - 45.1 No rounded corners on buttons, inputs, cards, pop-ups, columns, avatars or tags
 - 45.2 Square corners in the logo, the illustrations and the landing screenshots
