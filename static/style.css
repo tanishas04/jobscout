@@ -317,6 +317,8 @@ textarea { resize: vertical; }
 .result-side { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 124px; }
 .result-side .btn { width: 100%; }
 .result-side .linkbtn { align-self: center; }
+a.linkbtn { text-decoration: none; display: inline-block; }
+.view-link { color: var(--accent-text); font-weight: 600; }
 
 /* The match score is plain colored text: no badge, no ring, no background. */
 .match-text { font-size: 15px; font-weight: 700; text-align: center; white-space: nowrap; }

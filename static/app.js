@@ -439,6 +439,14 @@ function resultRow(j) {
     rememberSkipped(j.url);
     row.remove();
   };
+  if (/^https?:\/\//i.test(j.url)) {
+    const view = el("a", "linkbtn view-link", "View job ↗");
+    view.href = j.url;
+    view.target = "_blank";
+    view.rel = "noopener noreferrer";
+    view.title = "Open the original posting to apply";
+    side.append(view);
+  }
   side.append(save, skip);
 
   row.append(logo, main, side);
