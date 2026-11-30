@@ -11,10 +11,11 @@ Built with generative AI (Claude Code) for a university course project. See [How
 - **Review and save:** open the original posting, save a job to your tracker, or skip it for good. Jobs already in your tracker are hidden.
 - **Tracker board:** five color-striped columns (To apply, Applied, Interview, Offer, Rejected) that show how many jobs each holds. Every job gets a company initial avatar, like a job board. A **+ Add job** button opens the form in a pop-up (Edit uses the same pop-up). Search, delete, and drag cards between columns.
 - **Summary line:** total applications, response rate and deadlines ahead, right under the page title.
-- **Job-board style results:** filters on the left, listings on the right, a match score ring on each job, and loading placeholders while the sources are searched.
+- **Job-board style results:** filters on the left, listings on the right, the match score shown as plain colored text (for example "60% match" in amber), and loading placeholders while the sources are searched.
 - **A real-site design:** a public landing page (hero, how it works, features, FAQ), a top navigation bar, page headings, a split-screen sign-in page, and URLs that work with the back button (`#/applications`, `#/discover`, `#/login`, `#/signup`).
 - **Images:** real screenshots of the app in browser frames on the landing page, plus original SVG illustrations for the empty states, the sign-in page and the "how it works" steps.
 - **Friendly empty states:** an illustrated welcome message when you have no applications yet, "No matches" for a search with no results, and hints on the Discover page.
+- **Square corners:** every corner on the site is straight, including buttons, cards, pop-ups, avatars, the logo and the illustrations.
 - **Themes:** a dark purple theme with a pink-to-purple logo, and a **Light mode / Dark mode** toggle that remembers your choice. The layout adapts to phones.
 - **AI helper:** cover letter and interview questions for any saved job (Claude, with a built-in template when no key is set).
 - **Works offline:** if every live source fails, sample jobs are shown so the app and demo still work.

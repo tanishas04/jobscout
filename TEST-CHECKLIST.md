@@ -33,7 +33,7 @@ Start the app with `python app.py` and open http://127.0.0.1:5000. Tick each box
 - [ ] Click "Find jobs". Placeholder rows shimmer while it loads, then a status line lists each source with its job count, for example "Sources: Adzuna (skipped), Arbeitnow (25), Remotive (16)". Adzuna says "skipped" without keys.
 - [ ] With Adzuna keys in `.env` and the app restarted, search with the location `Toronto`: the status line shows Adzuna jobs, and cards tagged "Adzuna" are in Ontario.
 - [ ] No job appears twice (same company and title).
-- [ ] Results are sorted by match score, best first. Each row has a company avatar, a score ring and a short reason.
+- [ ] Results are sorted by match score, best first. Each row has a company avatar, a match score shown as plain colored text such as "60% match" (green, amber or red, with no badge or background) and a short reason.
 - [ ] Tick "Remote only" and search again: only jobs tagged "Remote" remain.
 - [ ] Click a job title: the original posting opens in a new tab.
 - [ ] Click Save on a result: it leaves the list and appears in "To apply" with a "Found via ..." note.
@@ -54,7 +54,8 @@ Start the app with `python app.py` and open http://127.0.0.1:5000. Tick each box
 - [ ] The URL changes as you move around (`#/applications`, `#/discover`) and the browser's back button works. The page title changes too.
 - [ ] The page is dark purple, with a pink-to-purple logo next to "JobScout" and the same logo as the browser tab icon.
 - [ ] Click **Light mode** in the header: the whole app turns light (and the screenshots on the landing page switch to their light versions). Refresh: the choice is remembered. Click it again to go back. The button also works on the landing and login pages.
-- [ ] In light mode, check that text, score rings, cards and the pop-ups are all easy to read.
+- [ ] In light mode, check that text, match scores, cards and the pop-ups are all easy to read.
+- [ ] Every corner on the site is square: buttons, inputs, cards, columns, pop-ups, avatars, tags, the logo and the illustrations. Nothing is rounded.
 - [ ] Make the browser window phone-narrow: the layout adapts, nothing scrolls sideways, and the Discover filters stack above the results.
 
 ### Safety checks
