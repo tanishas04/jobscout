@@ -167,3 +167,7 @@ JSC-45 Square corners everywhere
 
 JSC-46 Match score as plain colored text
 - 46.1 Show "60% match" in green, amber or red with no ring, badge or background
+
+JSC-47 Easy way to open the original posting
+- 47.1 A visible "View job" link on each Discover result
+- 47.2 An "Open posting" link on board cards that have a saved link
