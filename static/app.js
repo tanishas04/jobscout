@@ -220,6 +220,9 @@ async function loadBoard() {
       (j.deadline ? `<div class="job-tags"><span class="tag due">Due ${esc(j.deadline)}</span></div>` : "") +
       `<div class="job-actions">` +
       `<div class="action-group">` +
+      (/^https?:\/\//i.test(j.link || "")
+        ? `<a class="linkbtn view-link" href="${esc(j.link).replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" title="Open the original posting to apply">Open posting ↗</a>`
+        : "") +
       `<button type="button" class="linkbtn" data-act="letter" data-id="${j.id}">Cover letter</button>` +
       `<button type="button" class="linkbtn" data-act="questions" data-id="${j.id}">Interview prep</button>` +
       `</div><div class="action-group">` +

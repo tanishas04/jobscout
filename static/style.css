@@ -262,7 +262,7 @@ textarea { resize: vertical; }
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px;
   margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
 }
-.action-group { display: flex; gap: 12px; }
+.action-group { display: flex; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
 
 .tag {
   display: inline-block; padding: 2px 8px; border-radius: 0;
