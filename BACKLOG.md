@@ -156,3 +156,10 @@ JSC-43 Public landing page
 - 43.1 Hero with real product screenshots in a browser frame
 - 43.2 How it works, feature sections, FAQ, call to action and footer
 - 43.3 Search-engine and sharing meta tags
+
+JSC-45 Square corners everywhere
+- 45.1 No rounded corners on buttons, inputs, cards, pop-ups, columns, avatars or tags
+- 45.2 Square corners in the logo, the illustrations and the landing screenshots
+
+JSC-46 Match score as plain colored text
+- 46.1 Show "60% match" in green, amber or red with no ring, badge or background

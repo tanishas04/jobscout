@@ -1,27 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="A magnifying glass over a list of faded job rows">
-  <ellipse cx="180" cy="214" rx="120" ry="11" fill="#7c3aed" opacity=".10"/>
   <circle cx="190" cy="112" r="92" fill="#7c3aed" opacity=".09"/>
 
   <!-- faded list rows -->
-  <rect x="70" y="52" width="190" height="34" rx="10" fill="#ffffff" opacity=".9"/>
-  <rect x="82" y="62" width="14" height="14" rx="4" fill="#c9c3e8"/>
-  <rect x="106" y="62" width="96" height="6" rx="3" fill="#c9c3e8"/>
-  <rect x="106" y="73" width="60" height="5" rx="2.5" fill="#e3dff5"/>
+  <rect x="70" y="52" width="190" height="34" rx="0" fill="#ffffff" opacity=".9"/>
+  <rect x="82" y="62" width="14" height="14" rx="0" fill="#c9c3e8"/>
+  <rect x="106" y="62" width="96" height="6" rx="0" fill="#c9c3e8"/>
+  <rect x="106" y="73" width="60" height="5" rx="0" fill="#e3dff5"/>
 
-  <rect x="70" y="94" width="190" height="34" rx="10" fill="#ffffff" opacity=".9"/>
-  <rect x="82" y="104" width="14" height="14" rx="4" fill="#c9c3e8"/>
-  <rect x="106" y="104" width="110" height="6" rx="3" fill="#c9c3e8"/>
-  <rect x="106" y="115" width="70" height="5" rx="2.5" fill="#e3dff5"/>
+  <rect x="70" y="94" width="190" height="34" rx="0" fill="#ffffff" opacity=".9"/>
+  <rect x="82" y="104" width="14" height="14" rx="0" fill="#c9c3e8"/>
+  <rect x="106" y="104" width="110" height="6" rx="0" fill="#c9c3e8"/>
+  <rect x="106" y="115" width="70" height="5" rx="0" fill="#e3dff5"/>
 
-  <rect x="70" y="136" width="190" height="34" rx="10" fill="#ffffff" opacity=".9"/>
-  <rect x="82" y="146" width="14" height="14" rx="4" fill="#c9c3e8"/>
-  <rect x="106" y="146" width="84" height="6" rx="3" fill="#c9c3e8"/>
-  <rect x="106" y="157" width="54" height="5" rx="2.5" fill="#e3dff5"/>
+  <rect x="70" y="136" width="190" height="34" rx="0" fill="#ffffff" opacity=".9"/>
+  <rect x="82" y="146" width="14" height="14" rx="0" fill="#c9c3e8"/>
+  <rect x="106" y="146" width="84" height="6" rx="0" fill="#c9c3e8"/>
+  <rect x="106" y="157" width="54" height="5" rx="0" fill="#e3dff5"/>
 
   <!-- magnifier -->
   <circle cx="236" cy="124" r="40" fill="#ffffff" opacity=".35" stroke="#7c3aed" stroke-width="10"/>
-  <path d="M265 154l32 32" stroke="#7c3aed" stroke-width="12" stroke-linecap="round"/>
-  <path d="M222 116c4-9 16-12 24-5" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M265 154l32 32" stroke="#7c3aed" stroke-width="12" stroke-linecap="butt"/>
+  <path d="M222 116c4-9 16-12 24-5" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="butt" opacity=".8"/>
 
   <circle cx="300" cy="54" r="7" fill="#ec4899" opacity=".7"/>
   <path d="M52 40l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#fbbf24" opacity=".8"/>

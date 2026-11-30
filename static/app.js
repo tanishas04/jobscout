@@ -417,11 +417,7 @@ function resultRow(j) {
 
   const side = el("div", "result-side");
   const tier = j.score >= 70 ? "high" : j.score >= 40 ? "mid" : "low";
-  const ring = el("div", `ring ${tier}`);
-  ring.style.setProperty("--p", j.score);
-  ring.title = `${j.score}% ${j.ai ? "AI match" : "match"}`;
-  ring.append(el("span", "", String(j.score)));
-  side.append(ring, el("small", "ring-label", j.ai ? "AI match" : "match"));
+  side.append(el("p", `match-text ${tier}`, `${j.score}% ${j.ai ? "AI match" : "match"}`));
 
   const save = el("button", "btn primary sm", "Save");
   save.type = "button";
