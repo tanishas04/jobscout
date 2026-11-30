@@ -35,8 +35,9 @@ Start the app with `python app.py` and open http://127.0.0.1:5000. Tick each box
 - [ ] No job appears twice (same company and title).
 - [ ] Results are sorted by match score, best first. Each row has a company avatar, a match score shown as plain colored text such as "60% match" (green, amber or red, with no badge or background) and a short reason.
 - [ ] Tick "Remote only" and search again: only jobs tagged "Remote" remain.
-- [ ] Click a job title: the original posting opens in a new tab.
+- [ ] Click **View job ↗** (or the job title) on a result: the original posting opens in a new tab, where you apply.
 - [ ] Click Save on a result: it leaves the list and appears in "To apply" with a "Found via ..." note.
+- [ ] On that saved card, click **Open posting ↗**: the same posting opens in a new tab. A job added by hand without a link has no Open posting link.
 - [ ] Search again: the saved job does not come back.
 - [ ] Click Skip on a result, search again: it does not come back.
 - [ ] Turn off your internet and search: sample jobs appear and the status line says live sources failed.
